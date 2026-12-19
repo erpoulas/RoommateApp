@@ -350,6 +350,9 @@ a.circle { color: var(--ink); font-weight: 700; text-decoration: none; }
 .day .done { background: #E2E8F0; }
 .day .done span { text-decoration: line-through; }
 
+/* Confetti sits on top but lets clicks through */
+.confetti { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+
 /* Weekly roundup */
 .roundup-total { margin: 4px 0 20px; }
 .member-list small { display: block; color: #55637A; }

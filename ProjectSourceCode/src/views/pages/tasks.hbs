@@ -43,6 +43,7 @@
   {{/if}}
 </main>
 
+<script src="/js/confetti.js"></script>
 <script>
   function addTask(frequency) {
     const taskName = document.getElementById(`taskName-${frequency}`).value;
@@ -95,7 +96,8 @@
       })
       .then(data => {
           console.log("Task marked as complete:", data);
-          location.reload();
+          // The list updates once the confetti has landed
+          return celebrate().then(() => location.reload());
       })
       .catch(error => {
           console.error("Error marking task complete:", error);
