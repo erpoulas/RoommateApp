@@ -18,6 +18,7 @@ const { displayName, isDemoUser, createDemo, deleteExpiredDemos } = require('./d
 const { todayFor } = require('./dates');
 const { addAvatarColors } = require('./avatars');
 const Accounts = require('./accounts');
+const { LOCK_MINUTES, LoginLimit } = require('./login-limit');
 const Tasks = require('./tasks');
 const Events = require('./events');
 const Reminders = require('./reminders');
@@ -61,6 +62,7 @@ hbs.handlebars.keyboardTyping('range', (start, end) => {
 
 // Each of these looks after one part of the database
 const accounts = new Accounts(db);
+const loginLimit = new LoginLimit(db);
 const tasks = new Tasks(db);
 const events = new Events(db);
 const reminders = new Reminders(db);
@@ -194,38 +196,25 @@ app.get('/group-selection', requireLogin, (req, res) => {
 // the login page is rendered again. Otherwise on sucessful login
 // the home page is rendered
 
-app.post('/login', async (req, res) => {
-  db.tx(async transaction => {
-    const user = await transaction.oneOrNone(
-      `SELECT username, password, group_id
-         FROM
-          users
-         WHERE
-          username = $1`,
-      [req.body.username]
-    );
-    //console.info(user)
-    const match = user && await bcrypt.compare(req.body.password, user.password);
-    if(match !== true){
-      res.status(400).render('pages/login' , {message: "Wrong Password or Username", error: true, pageClass: 'blank-page' });
-      return;
-    }
-    req.session.user = req.body.username;
-    req.session.groupId = user.group_id;
-
-    if (!user.group_id) {
-      return res.redirect('/group-selection');
-    }
-
-    req.session.save();
-    res.redirect('/home');
-  })
-    .catch(err => {
-      res.status(500).render('pages/register',{message: "Something Went Wrong", error: true, pageClass: 'blank-page'});
-      // irregular errors like overflows
+app.post('/login', catchErrors(async (req, res) => {
+  if (!(await loginLimit.allowTry(req.body.username))) {
+    return res.status(429).render('pages/login', {
+      message: `Too many tries. Please wait ${LOCK_MINUTES} minutes and try again.`,
+      error: true,
+      pageClass: 'blank-page'
     });
+  }
+  const user = await db.oneOrNone(`SELECT username, password, group_id FROM users WHERE username = $1`, [req.body.username]);
+  const match = user && await bcrypt.compare(String(req.body.password), user.password);
+  if (!match) {
+    return res.status(400).render('pages/login', { message: "Wrong Password or Username", error: true, pageClass: 'blank-page' });
+  }
 
-});
+  await loginLimit.clear(user.username);
+  req.session.user = user.username;
+  req.session.groupId = user.group_id;
+  res.redirect(user.group_id ? '/home' : '/group-selection');
+}));
 
 app.get('/logout', (req,res) => {
   req.session.destroy((err) => {

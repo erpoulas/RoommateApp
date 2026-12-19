@@ -68,6 +68,13 @@ CREATE TABLE IF NOT EXISTS reminders (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Wrong passwords per account, so nobody can keep guessing (see login-limit.js)
+CREATE TABLE IF NOT EXISTS failed_logins (
+    username VARCHAR(50) PRIMARY KEY REFERENCES users(username) ON DELETE CASCADE,
+    tries INT NOT NULL DEFAULT 1,
+    first_try TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- Who is logged in, so a restart doesn't log everyone out. The columns are set by connect-pg-simple.
 CREATE TABLE IF NOT EXISTS session (
     sid VARCHAR PRIMARY KEY,
