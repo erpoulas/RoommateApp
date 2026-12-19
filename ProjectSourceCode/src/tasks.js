@@ -18,6 +18,17 @@ class Tasks {
     );
   }
 
+  // Tasks for the calendar: open ones due by the last day (they may repeat), and finished ones due in between
+  forCalendar(groupId, firstDay, lastDay) {
+    return this.db.any(
+      `SELECT task_name, assigned_user, completed, frequency, to_char(due_date, 'YYYY-MM-DD') AS due
+         FROM tasks
+        WHERE group_id = $1 AND due_date <= $3 AND (completed = FALSE OR due_date >= $2)
+        ORDER BY completed, id`,
+      [groupId, firstDay, lastDay]
+    );
+  }
+
   add({ groupId, name, frequency, dueDate }) {
     return this.db.none(
       `INSERT INTO tasks (task_name, group_id, frequency, due_date) VALUES ($1, $2, $3, $4)`,

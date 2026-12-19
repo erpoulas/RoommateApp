@@ -1,0 +1,39 @@
+{{> nav}}
+<main class="page page-wide">
+  <div class="page-header">
+    <h1>{{title}}</h1>
+    <div class="period-links">
+      <a href="/calendar?month={{previous}}" class="button button-small button-outline" aria-label="Previous month">←</a>
+      <a href="/calendar?month={{next}}" class="button button-small button-outline" aria-label="Next month">→</a>
+    </div>
+  </div>
+  {{#if isEmpty}}<p class="empty">Nothing is planned this month.</p>{{/if}}
+
+  {{#if isCurrentMonth}}<button type="button" class="button button-small button-outline show-past">Show earlier days</button>{{/if}}
+  <div class="calendar">
+    <div class="weekday">Mon</div><div class="weekday">Tue</div><div class="weekday">Wed</div><div class="weekday">Thu</div>
+    <div class="weekday">Fri</div><div class="weekday">Sat</div><div class="weekday">Sun</div>
+    {{#each days}}
+      <div class="day{{#if isOutside}} day-outside{{/if}}{{#if isToday}} day-today{{/if}}{{#if isPast}} day-past{{/if}}{{#if isEmpty}} day-empty{{/if}}">
+        <span class="day-number">{{number}}</span>
+        <span class="day-label">{{label}}</span>
+        <ul>
+          {{#each tasks}}
+            <li class="{{#if completed}}done{{/if}}{{#if isRepeat}}repeat{{/if}}">
+              <span>{{task_name}}</span>
+              <small>{{#if assigned_user}}{{assigned_user}}{{else}}Up for grabs{{/if}}{{#if completed}} · done{{/if}}</small>
+            </li>
+          {{/each}}
+        </ul>
+      </div>
+    {{/each}}
+  </div>
+</main>
+
+<script>
+  // On phones the list starts at today
+  document.querySelector('.show-past')?.addEventListener('click', event => {
+    document.querySelector('.calendar').classList.add('with-past');
+    event.target.remove();
+  });
+</script>

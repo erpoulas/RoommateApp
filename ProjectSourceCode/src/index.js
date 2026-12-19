@@ -15,6 +15,7 @@ const axios = require('axios'); // To make HTTP requests from our server. We'll 
 const fs = require('fs');
 const Tasks = require('./tasks');
 const addTaskRoutes = require('./routes/tasks');
+const addCalendarRoutes = require('./routes/calendar');
 
 // *****************************************************
 // <!-- Section 2 : Connect to DB -->
@@ -258,6 +259,7 @@ const auth = (req, res, next) => {
 app.use(auth);
 
 addTaskRoutes(app, { tasks });
+addCalendarRoutes(app, { tasks });
 
 app.get('/settings', async (req, res) => {
   try {
