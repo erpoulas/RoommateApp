@@ -116,7 +116,7 @@ app.get('/group-selection', (req, res) => {
 app.post('/login', async (req, res) => {
   db.tx(async t => {
     const user = await t.one(
-      `SELECT username, password
+      `SELECT username, password, group_id
          FROM
           users
          WHERE
