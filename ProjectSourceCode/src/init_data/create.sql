@@ -20,5 +20,6 @@ CREATE TABLE tasks (
     task_name TEXT NOT NULL,
     assigned_user VARCHAR(50) REFERENCES users(username) ON DELETE SET NULL,
     completed BOOLEAN DEFAULT FALSE,
-    frequency VARCHAR(20) NOT NULL DEFAULT 'daily'
+    frequency VARCHAR(20) NOT NULL DEFAULT 'daily',
+    due_date DATE NOT NULL DEFAULT CURRENT_DATE
 );

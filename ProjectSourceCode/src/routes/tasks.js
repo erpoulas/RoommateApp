@@ -1,33 +1,37 @@
 // The task list
 
+const { defaultDueDate, dueText, isDay, todayFor } = require('../dates');
 const inHousehold = require('./in-household');
 
 const FREQUENCIES = ['daily', 'weekly', 'monthly'];
 
 function addTaskRoutes(app, { tasks }) {
   app.get('/tasks', inHousehold(async (req, res) => {
+    const today = todayFor(req);
     const open = await tasks.open(req.session.groupId);
 
+    const current = open.map(task => ({ ...task, due: dueText(task.due, today) }));
 
     res.render('pages/tasks', {
-      unassigned: open.filter(task => !task.assigned_user),
+      unassigned: current.filter(task => !task.assigned_user),
       sections: FREQUENCIES.map(frequency => ({
         frequency,
-        tasks: open.filter(task => task.assigned_user && task.frequency === frequency)
+        tasks: current.filter(task => task.assigned_user && task.frequency === frequency)
       })),
       pageClass: 'homepage'
     });
   }));
 
   app.post('/add-task', inHousehold(async (req, res) => {
-    const { taskName, frequency } = req.body;
+    const { taskName, frequency, dueDate } = req.body;
     if (!taskName || !FREQUENCIES.includes(frequency)) {
       return res.status(400).send('Invalid task data.');
     }
     await tasks.add({
       groupId: req.session.groupId,
       name: taskName,
-      frequency
+      frequency,
+      dueDate: isDay(dueDate) ? dueDate : defaultDueDate(frequency, todayFor(req))
     });
     res.status(200).send('Task added.');
   }));

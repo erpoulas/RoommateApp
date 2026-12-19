@@ -206,6 +206,7 @@ a.circle { color: var(--ink); font-weight: 700; text-decoration: none; }
 
 .add-task-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 10px; }
 .add-task-form input[type="text"] { flex: 1 1 220px; }
+.add-task-form label { font-size: 0.85rem; }
 .add-task-form[hidden] { display: none; }
 .empty { opacity: 0.75; }
 

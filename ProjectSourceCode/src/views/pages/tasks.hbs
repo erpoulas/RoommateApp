@@ -22,6 +22,7 @@
       </div>
       <form id="taskForm-{{frequency}}" class="add-task-form" onsubmit="event.preventDefault(); addTask('{{frequency}}')" hidden>
         <input type="text" id="taskName-{{frequency}}" placeholder="New {{frequency}} task" aria-label="New {{frequency}} task">
+        <label>Due (optional) <input type="date" id="dueDate-{{frequency}}"></label>
         <button class="button button-small">Add</button>
       </form>
       <ul class="task-list">
@@ -34,6 +35,7 @@
 <script>
   function addTask(frequency) {
     const taskName = document.getElementById(`taskName-${frequency}`).value;
+    const dueDate = document.getElementById(`dueDate-${frequency}`).value;
 
     if (!taskName.trim()) {
         alert("Please enter a task name!");
@@ -43,7 +45,7 @@
     fetch('/add-task', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ taskName, frequency })
+        body: JSON.stringify({ taskName, frequency, dueDate })
     })
     .then(response => {
         if (!response.ok) {

@@ -8,17 +8,18 @@ class Tasks {
   // Every task that still has to be done
   open(groupId) {
     return this.db.any(
-      `SELECT * FROM tasks
+      `SELECT *, to_char(due_date, 'YYYY-MM-DD') AS due
+         FROM tasks
         WHERE group_id = $1 AND completed = FALSE
-        ORDER BY id`,
+        ORDER BY due_date, id`,
       [groupId]
     );
   }
 
-  add({ groupId, name, frequency }) {
+  add({ groupId, name, frequency, dueDate }) {
     return this.db.none(
-      `INSERT INTO tasks (task_name, group_id, frequency) VALUES ($1, $2, $3)`,
-      [name, groupId, frequency]
+      `INSERT INTO tasks (task_name, group_id, frequency, due_date) VALUES ($1, $2, $3, $4)`,
+      [name, groupId, frequency, dueDate]
     );
   }
 

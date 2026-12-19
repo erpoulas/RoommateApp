@@ -28,4 +28,13 @@ describe('Tasks', () => {
     expect(await ben.post(`/complete-task/${id}`)).to.have.status(200);
     expect(await ben.post(`/complete-task/${id}`)).to.have.status(404);
   });
+  it('are due on the day you pick', async () => {
+    await addTask({ dueDate: '2031-03-15' });
+    expect((await ann.get('/tasks')).text).to.include('due Mar 15');
+  });
+
+  it('are due today if a daily task has no date', async () => {
+    await addTask();
+    expect((await ann.get('/tasks')).text).to.include('due today');
+  });
 });

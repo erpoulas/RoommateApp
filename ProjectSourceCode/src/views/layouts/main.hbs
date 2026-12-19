@@ -2,6 +2,10 @@
 <html lang="en" data-bs-theme="light">
 {{> header}}
 <body class="{{pageClass}}">
+  <script>
+    // Lets the server work out what "today" is for this visitor
+    document.cookie = `tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}; path=/; max-age=31536000; samesite=lax`;
+  </script>
   {{{body}}} <!-- Page-specific content -->
 </body>
 </html>
