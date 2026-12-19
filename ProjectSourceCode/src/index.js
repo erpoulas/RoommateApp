@@ -31,6 +31,7 @@ const hbs = handlebars.create({
   helpers: {
       eq: (a, b) => a === b, // Custom helper to check if values are equal
       rank: index => index + 1, // Lists count from 0, ranks from 1
+      concat: (a, b) => `${a}${b}`,
       canFinish: task => Boolean(task.assigned_user) && !task.isLater,
       initial: username => username.charAt(0).toUpperCase()
   }

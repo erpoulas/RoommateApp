@@ -7,4 +7,5 @@
   {{#if (canFinish this)}}
     <input type="checkbox" onclick="completeTask({{id}})" aria-label="Mark {{task_name}} as done">
   {{/if}}
+  {{> remove action=(concat "/remove-task/" id) name=task_name}}
 </li>

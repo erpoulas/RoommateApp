@@ -7,5 +7,16 @@
     document.cookie = `tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}; path=/; max-age=31536000; samesite=lax`;
   </script>
   {{{body}}} <!-- Page-specific content -->
+
+  <script>
+    // Remove buttons ask for a second press, so nothing disappears by accident
+    document.querySelectorAll('.remove').forEach(form => form.addEventListener('submit', event => {
+      const button = form.querySelector('button');
+      if (button.textContent === 'Remove?') return;
+      event.preventDefault();
+      button.textContent = 'Remove?';
+      setTimeout(() => { button.textContent = '×'; }, 4000);
+    }));
+  </script>
 </body>
 </html>

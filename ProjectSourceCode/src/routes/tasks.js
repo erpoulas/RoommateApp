@@ -51,6 +51,11 @@ function addTaskRoutes(app, { tasks }) {
     if (!task) return res.status(404).send("This task can't be ticked off.");
     res.status(200).send(`Task completed by ${task.assigned_user}. Score increased.`);
   }));
+
+  app.post('/remove-task/:taskId(\\d{1,9})', inHousehold(async (req, res) => {
+    await tasks.remove(req.params.taskId, req.session.groupId);
+    res.redirect('/tasks');
+  }));
 }
 
 module.exports = addTaskRoutes;

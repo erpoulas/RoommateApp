@@ -46,4 +46,12 @@ describe('Tasks', () => {
     expect(page.text).to.include('Coming up again').and.to.include('Mop').and.to.include('back on');
     expect(taskIds(page)).to.have.lengthOf(0);
   });
+  it('can be removed, but only by the same household', async () => {
+    await addTask();
+    const [, id] = (await ann.get('/tasks')).text.match(/remove-task\/(\d+)/);
+    await stranger.post(`/remove-task/${id}`);
+    expect((await ann.get('/tasks')).text).to.include('Mop');
+    await ann.post(`/remove-task/${id}`);
+    expect((await ann.get('/tasks')).text).to.not.include('Mop');
+  });
 });

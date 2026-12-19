@@ -210,6 +210,17 @@ a.circle { color: var(--ink); font-weight: 700; text-decoration: none; }
 .add-task-form[hidden] { display: none; }
 .empty { opacity: 0.75; }
 
+/* Remove buttons */
+.remove button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #55637A;
+  font-weight: 600;
+}
+
 .coming-up .task-item { opacity: 0.75; }
 
 /* Leaderboard */

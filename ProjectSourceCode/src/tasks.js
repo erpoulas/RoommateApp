@@ -63,6 +63,11 @@ class Tasks {
       return task;
     });
   }
+
+  // Takes an open task off the list, which also stops it repeating. Finished tasks stay in the roundup.
+  remove(taskId, groupId) {
+    return this.db.none(`DELETE FROM tasks WHERE id = $1 AND group_id = $2 AND completed = FALSE`, [taskId, groupId]);
+  }
 }
 
 module.exports = Tasks;
