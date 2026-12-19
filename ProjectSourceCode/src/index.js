@@ -27,7 +27,8 @@ const hbs = handlebars.create({
   layoutsDir: __dirname + '/views/layouts',
   partialsDir: __dirname + '/views/partials',
   helpers: {
-      eq: (a, b) => a === b // Custom helper to check if values are equal
+      eq: (a, b) => a === b, // Custom helper to check if values are equal
+      rank: index => index + 1 // Lists count from 0, ranks from 1
   }
 });
 /*
@@ -409,22 +410,18 @@ app.get('/home', (req, res) => {
 });
 
 app.get('/leaderboard', function (req, res) {
-  // loads the leaderboard by fetching all the users from the database
-  // users are ranked by their highest hard mode score
+  // loads the leaderboard: everyone in your household, ranked by karma
   
-    var usersRanked = `select * from users order by high_score desc;`
+    var usersRanked = `select username, high_score from users where group_id = $1 order by high_score desc, username;`
   
     // use task to execute multiple queries
-    db.any(usersRanked)
+    db.any(usersRanked, [req.session.groupId])
       // if query execution succeeds
       // query results can be obtained
       // as shown below
       .then(data => {
-        users = data;
-        console.log("user data fetched");
-        console.log(data);
         res.status(200).render('pages/leaderboard', {
-          users,
+          users: data,
           pageClass: 'homepage'
         });
       })
