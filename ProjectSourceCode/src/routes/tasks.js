@@ -1,0 +1,44 @@
+// The task list
+
+const inHousehold = require('./in-household');
+
+const FREQUENCIES = ['daily', 'weekly', 'monthly'];
+
+function addTaskRoutes(app, { tasks }) {
+  app.get('/tasks', inHousehold(async (req, res) => {
+    const open = await tasks.open(req.session.groupId);
+
+
+    res.render('pages/tasks', {
+      tasks: open,
+      pageClass: 'homepage'
+    });
+  }));
+
+  app.post('/add-task', inHousehold(async (req, res) => {
+    const { taskName, frequency } = req.body;
+    if (!taskName || !FREQUENCIES.includes(frequency)) {
+      return res.status(400).send('Invalid task data.');
+    }
+    await tasks.add({
+      groupId: req.session.groupId,
+      name: taskName,
+      frequency
+    });
+    res.status(200).send('Task added.');
+  }));
+
+  app.post('/random-assign-tasks', inHousehold(async (req, res) => {
+    const count = await tasks.assignRandomly(req.session.groupId);
+    if (count === 0) return res.status(400).send('No unassigned tasks or no group members.');
+    res.redirect('/tasks');
+  }));
+
+  app.post('/complete-task/:taskId(\\d{1,9})', inHousehold(async (req, res) => {
+    const task = await tasks.complete(req.params.taskId, req.session.groupId);
+    if (!task) return res.status(404).send("This task can't be ticked off.");
+    res.status(200).send(`Task completed by ${task.assigned_user}. Score increased.`);
+  }));
+}
+
+module.exports = addTaskRoutes;

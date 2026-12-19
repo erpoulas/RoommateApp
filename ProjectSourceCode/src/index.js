@@ -13,6 +13,8 @@ const session = require('express-session'); // To set the session object. To sto
 const bcrypt = require('bcryptjs'); //  To hash passwords
 const axios = require('axios'); // To make HTTP requests from our server. We'll learn more about it in Part C.
 const fs = require('fs');
+const Tasks = require('./tasks');
+const addTaskRoutes = require('./routes/tasks');
 
 // *****************************************************
 // <!-- Section 2 : Connect to DB -->
@@ -47,6 +49,7 @@ const dbConfig = {
 };
 
 const db = pgp(dbConfig);
+const tasks = new Tasks(db);
 
 // test your database
 db.connect()
@@ -250,101 +253,7 @@ const auth = (req, res, next) => {
 app.use(auth);
 
 
-app.post('/add-task', async (req, res) => {
-  try {
-      const { taskName, frequency } = req.body;
-      const groupId = req.session.groupId;
-
-      if (!taskName || !frequency || !groupId) {
-          return res.status(400).send("Invalid task data.");
-      }
-
-      await db.none(
-          `INSERT INTO tasks (task_name, group_id, assigned_user, completed, frequency) 
-           VALUES ($1, $2, NULL, FALSE, $3)`,
-          [taskName, groupId, frequency]
-      );
-
-      res.status(200).send("Task added.");
-  } catch (err) {
-      console.error("ERROR in /add-task:", err);
-      res.status(500).send("Server error while adding task.");
-  }
-});
-
-app.post('/random-assign-tasks', async (req, res) => {
-  const groupId = req.session.groupId;
-
-  // Get all unassigned tasks
-  const tasks = await db.any(`SELECT id FROM tasks WHERE group_id = $1 AND assigned_user IS NULL`, [groupId]);
-
-  // Get all group members
-  const members = await db.any(`SELECT username FROM users WHERE group_id = $1`, [groupId]);
-
-  if (tasks.length === 0 || members.length === 0) {
-      return res.status(400).send("No unassigned tasks or no group members.");
-  }
-
-  // Assign tasks randomly
-  for (const task of tasks) {
-      const randomMember = members[Math.floor(Math.random() * members.length)].username;
-      await db.none(`UPDATE tasks SET assigned_user = $1 WHERE id = $2`, [randomMember, task.id]);
-  }
-
-  res.redirect('/tasks');
-});
-
-app.post('/complete-task/:taskId', async (req, res) => {
-  try {
-      const taskId = req.params.taskId;
-
-      // Fetch the task to get the assigned user
-      const task = await db.oneOrNone(`SELECT assigned_user FROM tasks WHERE id = $1 AND group_id = $2 AND completed = FALSE`, [taskId, req.session.groupId]);
-
-      if (!task) {
-          return res.status(404).send("Task not found.");
-      }
-
-      if (!task.assigned_user) {
-          return res.status(400).send("Task is unassigned and cannot be completed.");
-      }
-
-      // Update the task as completed
-      await db.none(`UPDATE tasks SET completed = TRUE WHERE id = $1`, [taskId]);
-
-      // Increase the assigned user's high_score by 1
-      await db.none(`UPDATE users SET high_score = high_score + 100 WHERE username = $1`, [task.assigned_user]);
-
-      console.log(`Task ${taskId} completed by ${task.assigned_user}. Score updated.`);
-      res.status(200).send(`Task ${taskId} completed by ${task.assigned_user}. Score increased.`);
-  } catch (err) {
-      console.error("ERROR in /complete-task:", err);
-      res.status(500).send("Server error while completing task.");
-  }
-});
-
-app.get('/tasks', async (req, res) => {
-  const groupId = req.session.groupId;
-  const username = req.session.user;
-
-  if (!groupId) {
-      return res.redirect('/group-selection');
-  }
-
-  // Get all incomplete tasks for the group
-  const tasks = await db.any(`
-      SELECT * FROM tasks 
-      WHERE group_id = $1 
-      AND completed = FALSE`, 
-      [groupId]
-  );
-
-  res.render('pages/tasks', {
-    tasks: tasks,
-    username: username,
-    pageClass: 'homepage'
-  });
-});
+addTaskRoutes(app, { tasks });
 
 app.get('/settings', async (req, res) => {
   try {
