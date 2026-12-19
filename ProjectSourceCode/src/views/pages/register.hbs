@@ -4,8 +4,9 @@
   <form method="post" action="/register" class="stacked-form">
     <label for="username">Username</label>
     <input type="text" id="username" name="username" autocomplete="username" required>
-    <label for="password">Password</label>
-    <input type="password" id="password" name="password" autocomplete="new-password" required>
+    <label for="password">Password (at least 8 characters)</label>
+    <input type="password" id="password" name="password" autocomplete="new-password" minlength="8" required>
+    <small>Keep it somewhere safe. There's no way to reset a forgotten password yet.</small>
     <button type="submit" class="button">Register</button>
   </form>
   <p>Already have an account? <a href="/login" class="text-link">Login</a></p>

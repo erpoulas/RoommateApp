@@ -2,6 +2,8 @@
 
 const bcrypt = require('bcryptjs');
 
+const MIN_PASSWORD_LENGTH = 8;
+
 class Accounts {
   constructor(db) {
     this.db = db;
@@ -21,4 +23,4 @@ class Accounts {
   }
 }
 
-module.exports = Accounts;
+module.exports = { Accounts, MIN_PASSWORD_LENGTH };

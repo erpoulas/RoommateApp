@@ -1,11 +1,10 @@
 // Your own account: avatar color, hearts and password
 
+const { MIN_PASSWORD_LENGTH } = require('../accounts');
 const { COLORS } = require('../avatars');
 const { rangeText, todayFor } = require('../dates');
 const { HEARTS_PER_MONTH, problemWith } = require('../hearts');
 const inHousehold = require('./in-household');
-
-const MIN_PASSWORD_LENGTH = 8;
 
 function addAccountRoutes(app, { accounts, hearts }) {
   async function showAccount(req, res, status = 200, message = null) {

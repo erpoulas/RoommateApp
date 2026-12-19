@@ -17,7 +17,7 @@ const fs = require('fs');
 const { displayName, isDemoUser, createDemo, deleteExpiredDemos } = require('./demo');
 const { todayFor } = require('./dates');
 const { addAvatarColors } = require('./avatars');
-const Accounts = require('./accounts');
+const { Accounts, MIN_PASSWORD_LENGTH } = require('./accounts');
 const { LOCK_MINUTES, LoginLimit } = require('./login-limit');
 const Tasks = require('./tasks');
 const Events = require('./events');
@@ -241,10 +241,17 @@ app.post('/register', catchErrors(async (req, res) => {
     // and creates and inserts a new user into the user database
 
     const username = req.body.username;
-    console.log("USERNAME: ", username);
+    const password = String(req.body.password || '');
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      return res.status(400).render('pages/register', {
+        message: `Your password needs at least ${MIN_PASSWORD_LENGTH} characters.`,
+        error: true,
+        pageClass: 'blank-page'
+      });
+    }
     const addUserQuery = `insert into users (username, password, high_score, group_id ) values ($1, $2, 0, NULL);`;
-    if (username && req.body.password) {
-    const hash = await bcrypt.hash(req.body.password, 10);
+    if (username) {
+    const hash = await bcrypt.hash(password, 10);
     db.any(addUserQuery,[username, hash])
     // if query execution succeeds
     // query results can be obtained
