@@ -2,8 +2,8 @@
 <div class="tasks-page">
   <!-- Header -->
   {{!-- <div class="tasks-header">
-    <h1><span class="add-task-icon" onclick="toggleTaskForm()">➕</span> ADD TASKS</h1>
-    <span class="settings-icon">⚙️</span>
+    <h1><span class="add-task-icon" onclick="toggleTaskForm()">+</span> ADD TASKS</h1>
+    
   </div> --}}
   <div class="tasks-header">
     <h1>GROUP TASKS</h1>
@@ -35,7 +35,7 @@
 
   <!-- Daily Tasks -->
   <div class="task-section">
-    <h2>DAILY <span class="add-task" onclick="toggleTaskForm('daily')">➕</span></h2>
+    <h2>DAILY <span class="add-task" onclick="toggleTaskForm('daily')">+</span></h2>
     
     <!-- Task Form (Initially Hidden) -->
     <div id="taskForm-daily" class="add-task-form hidden">
@@ -58,7 +58,7 @@
 
   <!-- Weekly Tasks -->
   <div class="task-section">
-    <h2>WEEKLY <span class="add-task" onclick="toggleTaskForm('weekly')">➕</span></h2>
+    <h2>WEEKLY <span class="add-task" onclick="toggleTaskForm('weekly')">+</span></h2>
     
     <div id="taskForm-weekly" class="add-task-form hidden">
       <input type="text" id="taskName-weekly" placeholder="Enter a weekly task">
@@ -80,7 +80,7 @@
 
   <!-- Monthly Tasks -->
   <div class="task-section">
-    <h2>MONTHLY <span class="add-task" onclick="toggleTaskForm('monthly')">➕</span></h2>
+    <h2>MONTHLY <span class="add-task" onclick="toggleTaskForm('monthly')">+</span></h2>
     
     <div id="taskForm-monthly" class="add-task-form hidden">
       <input type="text" id="taskName-monthly" placeholder="Enter a monthly task">
@@ -122,11 +122,11 @@
         return response.text();
     })
     .then(data => {
-        console.log("✅ Task added:", data);
+        console.log("Task added:", data);
         location.reload();
     })
     .catch(error => {
-        console.error("❌ Error adding task:", error);
+        console.error("Error adding task:", error);
         alert("Error: " + error.message);
     });
 }
@@ -137,21 +137,21 @@
   }
 
   function toggleTaskForm(type) {
-    console.log("🟢 toggleTaskForm() function was called!");
+    console.log("toggleTaskForm() function was called!");
 
     const form = document.getElementById(`taskForm-${type}`);
 
     if (!form) {
-        console.error("❌ ERROR: Element with ID 'taskForm' not found!");
+        console.error("ERROR: Element with ID 'taskForm' not found!");
         return;
     }
 
-    console.log("🔄 Toggling visibility...");
+    console.log("Toggling visibility...");
     form.classList.toggle("hidden");
   }
 
   document.addEventListener("DOMContentLoaded", function() {
-    console.log("✅ JavaScript is loaded!");
+    console.log("JavaScript is loaded!");
   });
 
   function completeTask(taskId) {
@@ -163,11 +163,11 @@
           return response.text();
       })
       .then(data => {
-          console.log("✅ Task marked as complete:", data);
+          console.log("Task marked as complete:", data);
           location.reload();
       })
       .catch(error => {
-          console.error("❌ Error marking task complete:", error);
+          console.error("Error marking task complete:", error);
           alert("Error: " + error.message);
       });
   }

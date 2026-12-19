@@ -267,7 +267,7 @@ app.post('/add-task', async (req, res) => {
 
       res.status(200).send("Task added.");
   } catch (err) {
-      console.error("❌ ERROR in /add-task:", err);
+      console.error("ERROR in /add-task:", err);
       res.status(500).send("Server error while adding task.");
   }
 });
@@ -298,7 +298,7 @@ app.post('/complete-task/:taskId', async (req, res) => {
   try {
       const taskId = req.params.taskId;
 
-      // ✅ Fetch the task to get the assigned user
+      // Fetch the task to get the assigned user
       const task = await db.oneOrNone(`SELECT assigned_user FROM tasks WHERE id = $1 AND group_id = $2 AND completed = FALSE`, [taskId, req.session.groupId]);
 
       if (!task) {
@@ -309,16 +309,16 @@ app.post('/complete-task/:taskId', async (req, res) => {
           return res.status(400).send("Task is unassigned and cannot be completed.");
       }
 
-      // ✅ Update the task as completed
+      // Update the task as completed
       await db.none(`UPDATE tasks SET completed = TRUE WHERE id = $1`, [taskId]);
 
-      // ✅ Increase the assigned user's high_score by 1
+      // Increase the assigned user's high_score by 1
       await db.none(`UPDATE users SET high_score = high_score + 100 WHERE username = $1`, [task.assigned_user]);
 
-      console.log(`✅ Task ${taskId} completed by ${task.assigned_user}. Score updated.`);
+      console.log(`Task ${taskId} completed by ${task.assigned_user}. Score updated.`);
       res.status(200).send(`Task ${taskId} completed by ${task.assigned_user}. Score increased.`);
   } catch (err) {
-      console.error("❌ ERROR in /complete-task:", err);
+      console.error("ERROR in /complete-task:", err);
       res.status(500).send("Server error while completing task.");
   }
 });
@@ -355,12 +355,12 @@ app.get('/settings', async (req, res) => {
       return res.redirect('/group-selection'); // Redirect if the user is not in a group
     }
 
-    // 1️⃣ Fetch Group Info (Now including group_code instead of group_id)
+    // 1. Fetch Group Info (Now including group_code instead of group_id)
     const groupInfo = await db.oneOrNone(`
       SELECT group_name, group_code FROM groups WHERE id = $1
     `, [groupId]);
 
-    // 2️⃣ Fetch Group Members and Their Completed Tasks
+    // 2. Fetch Group Members and Their Completed Tasks
     const groupMembers = await db.any(`
       SELECT users.username, COUNT(tasks.id) AS completed_tasks
       FROM users
@@ -370,7 +370,7 @@ app.get('/settings', async (req, res) => {
       ORDER BY completed_tasks DESC;
     `, [groupId]);
 
-    // 3️⃣ Fetch the Logged-in User's Completed Task Count
+    // 3. Fetch the Logged-in User's Completed Task Count
     const userCompletedTasks = await db.oneOrNone(`
       SELECT COUNT(id) AS completed_tasks FROM tasks WHERE assigned_user = $1 AND completed = TRUE;
     `, [username]);
@@ -385,7 +385,7 @@ app.get('/settings', async (req, res) => {
     });
 
   } catch (err) {
-    console.error("❌ ERROR in /settings route:", err);
+    console.error("ERROR in /settings route:", err);
     res.status(500).render('pages/settings', { message: "Error fetching settings data." });
   }
 });
