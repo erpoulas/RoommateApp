@@ -43,8 +43,8 @@ function addTaskRoutes(app, { tasks, reminders }) {
   }));
 
   app.post('/random-assign-tasks', inHousehold(async (req, res) => {
-    const count = await tasks.assignRandomly(req.session.groupId);
-    if (count === 0) return res.status(400).send('No unassigned tasks or no group members.');
+    const count = await tasks.assignRandomly(req.session.groupId, todayFor(req));
+    if (count === 0) return res.status(400).send('Everyone is away today, so there is nobody to give tasks to.');
     res.redirect('/tasks');
   }));
 

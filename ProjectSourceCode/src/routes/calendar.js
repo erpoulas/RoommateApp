@@ -1,7 +1,8 @@
 // The group calendar
 
 const { daysOfMonth } = require('../calendar');
-const { addMonths, endOfMonth, format, isDay, shortDate, todayFor } = require('../dates');
+const { addMonths, endOfMonth, format, isDay, rangeText, shortDate, todayFor } = require('../dates');
+const { displayName } = require('../demo');
 const inHousehold = require('./in-household');
 
 const KINDS = ['guest', 'bill', 'event'];
@@ -11,17 +12,22 @@ const REPEATS = ['never', 'weekly', 'monthly'];
 function whenText({ start, end, repeats }) {
   if (repeats === 'weekly') return `every ${format(start, { weekday: 'long' })}`;
   if (repeats === 'monthly') return `every month, from ${shortDate(start)}`;
-  return start === end ? shortDate(start) : `${shortDate(start)} – ${shortDate(end)}`;
+  return rangeText(start, end);
 }
 
-function addCalendarRoutes(app, { tasks, events }) {
+// Someone's time off, in the same shape as an event
+const asEvent = ({ username, reason, start, end }) =>
+  ({ title: `Away: ${displayName(username)} (${reason})`, kind: 'away', start, end, repeats: 'never' });
+
+function addCalendarRoutes(app, { tasks, events, hearts }) {
   app.get('/calendar', inHousehold(async (req, res) => {
     const today = todayFor(req);
     const month = /^20\d\d-(0[1-9]|1[0-2])$/.test(req.query.month) ? req.query.month : today.slice(0, 7);
     const firstDay = `${month}-01`;
     const period = [req.session.groupId, firstDay, endOfMonth(firstDay)];
     const monthEvents = await events.between(...period);
-    const days = daysOfMonth({ month, today, tasks: await tasks.forCalendar(...period), events: monthEvents });
+    const timeOff = (await hearts.between(...period)).map(asEvent);
+    const days = daysOfMonth({ month, today, tasks: await tasks.forCalendar(...period), events: [...timeOff, ...monthEvents] });
 
     res.render('pages/calendar', {
       title: format(firstDay, { month: 'long', year: 'numeric' }),

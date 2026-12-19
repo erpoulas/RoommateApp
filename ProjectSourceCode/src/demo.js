@@ -40,6 +40,9 @@ const EVENTS = [
   { title: 'House dinner', kind: 'event', from: 5, to: 5, repeats: 'weekly' },
 ];
 
+// Priya is away in two days, for the calendar
+const TIME_OFF = { name: 'Priya', day: 2, reason: 'exam day' };
+
 // Creates a demo household and returns who the visitor is signed in as.
 function createDemo(db, today) {
   const suffix = `#demo-${crypto.randomBytes(4).toString('hex')}`;
@@ -83,6 +86,12 @@ function createDemo(db, today) {
     }
     const firstOfMonth = `${today.slice(0, 7)}-01`;
     await addEvent('Rent', 'bill', firstOfMonth, firstOfMonth, 'monthly');
+
+    const dayOff = addDays(today, TIME_OFF.day);
+    await t.none(
+      `INSERT INTO hearts (username, first_day, last_day, reason) VALUES ($1, $2, $2, $3)`,
+      [usernameFor(TIME_OFF.name), dayOff, TIME_OFF.reason]
+    );
 
     // Picked a while ago, so past weeks have a reward too
     await t.none(`INSERT INTO rewards (group_id, week_start, reward) VALUES ($1, $2, 'drinks')`, [group.id, addDays(today, -60)]);

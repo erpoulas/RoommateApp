@@ -13,6 +13,29 @@
     </form>
   </section>
 
+  <section class="panel" id="hearts">
+    <h2>Your hearts</h2>
+    <p class="heart-row">
+      {{#each hearts}}<svg class="heart{{#if isUsed}} heart-used{{/if}}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15 2 12 2 8c0-6 8-7 10-2 2-5 10-4 10 2 0 4-3 7-10 13z"/></svg>{{/each}}
+      <span>{{heartsLeft}} {{#if oneLeft}}heart{{else}}hearts{{/if}} left this month</span>
+    </p>
+    <p>Use a heart for exam days, trips or sick days. You can't lose that week, and you won't get random tasks while you're away. You get 3 a month, but using the last one costs 100 karma.</p>
+    <form method="post" action="/hearts" class="heart-form">
+      <label>From <input type="date" name="start" value="{{today}}" min="{{today}}" required></label>
+      <label>Until (optional) <input type="date" name="end" min="{{today}}"></label>
+      <label>What for? <input type="text" name="reason" maxlength="50" placeholder="Exam day" required></label>
+      <button class="button button-small">Use a heart</button>
+    </form>
+    {{#if timeOff}}
+      <ul class="member-list">
+        {{#each timeOff}}
+          <li><span class="member-name">{{reason}} <small>{{when}}</small></span>
+            {{#if canCancel}}{{> remove action=(concat "/cancel-heart/" id) name=reason}}{{/if}}</li>
+        {{/each}}
+      </ul>
+    {{/if}}
+  </section>
+
   {{#unless isDemo}}
     <section class="panel">
       <h2>Change password</h2>

@@ -20,6 +20,7 @@ const Accounts = require('./accounts');
 const Tasks = require('./tasks');
 const Events = require('./events');
 const Reminders = require('./reminders');
+const { Hearts } = require('./hearts');
 const { Rewards } = require('./rewards');
 const { Notifications } = require('./notifications');
 const addAccountRoutes = require('./routes/account');
@@ -73,6 +74,7 @@ const tasks = new Tasks(db);
 const events = new Events(db);
 const reminders = new Reminders(db);
 const rewards = new Rewards(db);
+const hearts = new Hearts(db);
 const notifications = new Notifications(db, process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
 
 // test your database
@@ -313,10 +315,10 @@ const auth = (req, res, next) => {
 app.use(auth);
 app.use(avatarColors(db));
 
-addAccountRoutes(app, { accounts });
+addAccountRoutes(app, { accounts, hearts });
 addTaskRoutes(app, { tasks, reminders });
-addCalendarRoutes(app, { tasks, events });
-addRoundupRoutes(app, { db, tasks, rewards });
+addCalendarRoutes(app, { tasks, events, hearts });
+addRoundupRoutes(app, { db, tasks, rewards, hearts });
 addRewardRoutes(app, { rewards });
 addReminderRoutes(app, { reminders, notifications });
 addNotificationRoutes(app, { notifications });
@@ -373,6 +375,7 @@ app.get('/home', (req, res) => {
   .then( async (rows) => {
     res.status(200).render('pages/home', {
       high_score: rows[0].high_score,
+      heartsLeft: await hearts.left(req.session.user, todayFor(req)),
       reminders: await reminders.waitingFor(req.session.user),
       pageClass: 'homepage'
     });

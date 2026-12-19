@@ -403,10 +403,12 @@ a.circle { color: var(--ink); font-weight: 700; text-decoration: none; }
 .bill, .day .bill { background: var(--orange); }
 .event, .day .event { background: #FFB3E8; }
 
+.away, .day .away { background: #FF9DB0; }
+
 .agenda { display: none; margin-top: 28px; }
 .agenda h3 { margin: 18px 0 6px; font-weight: 400; }
 .agenda-item { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 4px; padding: 4px 12px; border-radius: 10px; }
-.agenda-item:not(.guest, .bill, .event, .done) { background: var(--blush); }
+.agenda-item:not(.guest, .bill, .event, .away, .done) { background: var(--blush); }
 .agenda-item .avatar { width: 30px; height: 30px; }
 
 .calendar-form { margin: 28px 0 0; }
@@ -424,6 +426,15 @@ a.circle { color: var(--ink); font-weight: 700; text-decoration: none; }
 .color[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 3px var(--paper); }
 .panel .stacked-form { margin: 0; }
 .panel .stacked-form label { color: inherit; }
+
+/* Hearts */
+.heart-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 700; }
+.heart-row + p { margin: 10px 0 16px; }
+.heart { width: 36px; height: 36px; fill: #FF1744; }
+.heart-used { fill: none; stroke: var(--muted); stroke-width: 2; }
+.heart-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.heart-form label { flex: 1 1 140px; min-width: 0; font-size: 0.85rem; font-weight: 500; }
+.heart-form input { height: 46px; }
 
 /* Confetti sits on top but lets clicks through */
 .confetti { position: fixed; inset: 0; z-index: 10; pointer-events: none; }

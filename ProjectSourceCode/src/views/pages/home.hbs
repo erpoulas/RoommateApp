@@ -2,6 +2,7 @@
 <main class="page home">
   <div class="avatar-group">{{#each avatarColors}}{{> avatar username=@key}}{{/each}}</div>
   <p>You have <strong>{{high_score}} karma</strong>. Finish a task to earn 100 more.</p>
+  <p>Need a break? <a href="/account#hearts" class="text-link">Use a heart ({{heartsLeft}} left)</a></p>
   {{> reminders}}
   <div class="circles">
     <a href="/tasks" class="circle circle-tasks">Task<br>list</a>

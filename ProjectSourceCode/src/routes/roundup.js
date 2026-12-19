@@ -6,7 +6,7 @@ const { rewardSentence } = require('../rewards');
 const { losersOf, winnersOf } = require('../roundup');
 const inHousehold = require('./in-household');
 
-function addRoundupRoutes(app, { db, tasks, rewards }) {
+function addRoundupRoutes(app, { db, tasks, rewards, hearts }) {
   app.get('/roundup', inHousehold(async (req, res) => {
     const { groupId } = req.session;
     const today = todayFor(req);
@@ -20,8 +20,13 @@ function addRoundupRoutes(app, { db, tasks, rewards }) {
     const open = await tasks.open(groupId);
     const isLeftThisWeek = task => task.due <= sunday && !(task.available > today);
 
+    const away = (await hearts.between(groupId, monday, sunday)).map(heart => heart.username);
     const people = members
-      .map(({ username }) => ({ username, tasks: done.filter(task => task.assigned_user === username) }))
+      .map(({ username }) => ({
+        username,
+        tasks: done.filter(task => task.assigned_user === username),
+        isAway: away.includes(username)
+      }))
       .sort((a, b) => b.tasks.length - a.tasks.length);
 
     const winners = winnersOf(people);

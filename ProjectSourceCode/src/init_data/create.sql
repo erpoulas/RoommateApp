@@ -49,6 +49,16 @@ CREATE TABLE rewards (
     PRIMARY KEY (group_id, week_start)
 );
 
+-- Time off. Everyone gets three hearts a month, counted by the first day.
+DROP TABLE IF EXISTS hearts;
+CREATE TABLE hearts (
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(50) NOT NULL REFERENCES users(username) ON DELETE CASCADE,
+    first_day DATE NOT NULL,
+    last_day DATE NOT NULL CHECK (last_day >= first_day),
+    reason VARCHAR(50) NOT NULL
+);
+
 -- Devices that turned on push notifications
 DROP TABLE IF EXISTS push_subscriptions;
 CREATE TABLE push_subscriptions (

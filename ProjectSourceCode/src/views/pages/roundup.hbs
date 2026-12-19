@@ -46,7 +46,8 @@
           {{> avatar username=username}}
           <span class="member-name">
             {{displayName username}}
-            <small>{{#each tasks}}{{#unless @first}}, {{/unless}}{{task_name}}{{else}}Nothing finished{{/each}}</small>
+            <small>{{#each tasks}}{{#unless @first}}, {{/unless}}{{task_name}}{{else}}{{#unless isAway}}Nothing finished{{/unless}}{{/each}}</small>
+            {{#if isAway}}<small>Took time off</small>{{/if}}
           </span>
           <strong>{{tasks.length}}</strong>
         </li>

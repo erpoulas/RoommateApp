@@ -47,10 +47,15 @@ class Tasks {
     );
   }
 
-  // Gives every unassigned task to a random roommate. Returns how many were given out.
-  async assignRandomly(groupId) {
+  // Gives every unassigned task to a random roommate who isn't away. Returns how many were given out.
+  async assignRandomly(groupId, today) {
     const tasks = await this.db.any(`SELECT id FROM tasks WHERE group_id = $1 AND assigned_user IS NULL`, [groupId]);
-    const members = await this.db.any(`SELECT username FROM users WHERE group_id = $1`, [groupId]);
+    const members = await this.db.any(
+      `SELECT username FROM users
+        WHERE group_id = $1
+          AND username NOT IN (SELECT username FROM hearts WHERE $2 BETWEEN first_day AND last_day)`,
+      [groupId, today]
+    );
     if (members.length === 0) return 0;
 
     for (const task of tasks) {

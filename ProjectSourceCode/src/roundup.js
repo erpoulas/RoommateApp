@@ -4,11 +4,13 @@ function winnersOf(people) {
   return most === 0 ? [] : people.filter(person => person.tasks.length === most).map(person => person.username);
 }
 
-// Whoever finished the fewest tasks. Nobody loses if everyone did the same.
+// Whoever finished the fewest tasks. Nobody loses if everyone did the same, and
+// people who used a heart that week can't lose.
 function losersOf(people) {
-  const counts = people.map(person => person.tasks.length);
-  const fewest = Math.min(...counts);
-  return fewest === Math.max(...counts) ? [] : people.filter(person => person.tasks.length === fewest).map(person => person.username);
+  const most = Math.max(...people.map(person => person.tasks.length));
+  const here = people.filter(person => !person.isAway);
+  const fewest = Math.min(...here.map(person => person.tasks.length));
+  return fewest === most ? [] : here.filter(person => person.tasks.length === fewest).map(person => person.username);
 }
 
 module.exports = { losersOf, winnersOf };
