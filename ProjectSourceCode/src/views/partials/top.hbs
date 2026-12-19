@@ -8,5 +8,6 @@
   <div class="top-title">
     <h1>{{title}}</h1>
     {{> @partial-block}}
+    <a href="/account" class="account-link" aria-label="Your account">{{> avatar username=@root.me}}</a>
   </div>
 </header>

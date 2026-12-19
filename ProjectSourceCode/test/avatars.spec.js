@@ -3,13 +3,19 @@ const { expect } = chai;
 const { colorsFor } = require('../src/avatars');
 
 describe('Avatars', () => {
+  const members = (...names) => names.map(username => ({ username, color: null }));
+
   it('give every roommate their own color', () => {
-    expect(colorsFor(['Ann', 'Ben', 'Cas'])).to.deep.equal({ Ann: 'orange', Ben: 'blue', Cas: 'pink' });
+    expect(colorsFor(members('Ann', 'Ben', 'Cas'))).to.deep.equal({ Ann: 'orange', Ben: 'blue', Cas: 'pink' });
+  });
+
+  it('use the color someone picked, and give the others what is left', () => {
+    expect(colorsFor([{ username: 'Ann', color: null }, { username: 'Ben', color: 'orange' }])).to.deep.equal({ Ann: 'blue', Ben: 'orange' });
   });
 
   it('reuse colors in a big household', () => {
-    const colors = colorsFor(['A', 'B', 'C', 'D', 'E', 'F']);
-    expect(colors.F).to.equal(colors.A);
+    const colors = colorsFor(members(...'ABCDEFGHI'));
+    expect(colors.I).to.equal(colors.A);
   });
 
   it('show the whole household on the home page', async () => {

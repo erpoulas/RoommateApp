@@ -1,0 +1,29 @@
+{{#> top title="Your account"}}{{/top}}
+<main class="page">
+  <div class="avatar-group">{{> avatar username=me}}</div>
+  <p class="account-name">{{displayName me}}</p>
+  {{> message}}
+
+  <section class="panel">
+    <h2>Your color</h2>
+    <form method="post" action="/account/color" class="color-list">
+      {{#each colors}}
+        <button name="color" value="{{color}}" class="color avatar-{{color}}" aria-label="{{color}}" aria-pressed="{{#if isMine}}true{{else}}false{{/if}}"></button>
+      {{/each}}
+    </form>
+  </section>
+
+  {{#unless isDemo}}
+    <section class="panel">
+      <h2>Change password</h2>
+      <form method="post" action="/account/password" class="stacked-form">
+        <label for="current">Current password</label>
+        <input type="password" id="current" name="current" autocomplete="current-password" required>
+        <label for="next">New password (at least 8 characters)</label>
+        <input type="password" id="next" name="next" autocomplete="new-password" minlength="8" required>
+        <button class="button">Change password</button>
+      </form>
+    </section>
+    <a href="/logout" class="button button-dark">Log out</a>
+  {{/unless}}
+</main>

@@ -11,7 +11,8 @@ CREATE TABLE users (
     username VARCHAR(50) PRIMARY KEY,
     password CHAR(60) NOT NULL,
     high_score INT DEFAULT 0,
-    group_id INT REFERENCES groups(id) ON DELETE SET NULL DEFAULT NULL
+    group_id INT REFERENCES groups(id) ON DELETE SET NULL DEFAULT NULL,
+    color VARCHAR(10) DEFAULT NULL -- avatar color, if they picked one
 );
 
 DROP TABLE IF EXISTS tasks;
