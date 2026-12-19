@@ -11,8 +11,8 @@ function addAccountRoutes(app, { accounts, hearts }) {
   async function showAccount(req, res, status = 200, message = null) {
     const me = req.session.user;
     const today = todayFor(req);
-    const heartsLeft = await hearts.left(me, today);
-    const timeOff = await hearts.upcoming(me, today);
+    const heartsLeft = await hearts.countLeft(me, today);
+    const timeOff = await hearts.findUpcoming(me, today);
     const myColor = res.locals.avatarColors[me];
     res.status(status).render('pages/account', {
       colors: COLORS.map(color => ({ color, isMine: color === myColor })),

@@ -8,7 +8,7 @@ class Tasks {
   }
 
   // Every task that still has to be done
-  open(groupId) {
+  findOpen(groupId) {
     return this.db.any(
       `SELECT *, to_char(due_date, 'YYYY-MM-DD') AS due, to_char(available_on, 'YYYY-MM-DD') AS available
          FROM tasks
@@ -19,7 +19,7 @@ class Tasks {
   }
 
   // Tasks for the calendar: open ones due by the last day (they may repeat), and finished ones due in between
-  forCalendar(groupId, firstDay, lastDay) {
+  findForCalendar(groupId, firstDay, lastDay) {
     return this.db.any(
       `SELECT task_name, assigned_user, completed, frequency, to_char(due_date, 'YYYY-MM-DD') AS due
          FROM tasks
@@ -30,7 +30,7 @@ class Tasks {
   }
 
   // Tasks ticked off between two days, in the visitor's time zone
-  finishedBetween(groupId, firstDay, lastDay, timeZone) {
+  findFinishedBetween(groupId, firstDay, lastDay, timeZone) {
     return this.db.any(
       `SELECT task_name, assigned_user FROM tasks
         WHERE group_id = $1 AND completed = TRUE
@@ -69,8 +69,8 @@ class Tasks {
   // Returns the finished task, or null if it can't be ticked off.
   complete(taskId, groupId, today) {
     // A transaction: either all three steps happen or none of them do
-    return this.db.tx(async t => {
-      const task = await t.oneOrNone(
+    return this.db.tx(async transaction => {
+      const task = await transaction.oneOrNone(
         `UPDATE tasks SET completed = TRUE, completed_at = NOW()
           WHERE id = $1 AND group_id = $2 AND completed = FALSE AND assigned_user IS NOT NULL
             AND (available_on IS NULL OR available_on <= $3)
@@ -79,10 +79,10 @@ class Tasks {
       );
       if (!task) return null;
 
-      await t.none(`UPDATE users SET high_score = high_score + 100 WHERE username = $1`, [task.assigned_user]);
+      await transaction.none(`UPDATE users SET high_score = high_score + 100 WHERE username = $1`, [task.assigned_user]);
 
       const nextDue = nextDueDate(task.frequency, task.due, today);
-      await t.none(
+      await transaction.none(
         `INSERT INTO tasks (task_name, group_id, assigned_user, frequency, due_date, available_on)
          VALUES ($1, $2, $3, $4, $5, $6)`,
         [task.task_name, groupId, task.assigned_user, task.frequency, nextDue, availableOn(task.frequency, nextDue)]

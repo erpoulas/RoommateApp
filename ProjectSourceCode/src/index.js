@@ -16,7 +16,7 @@ const axios = require('axios'); // To make HTTP requests from our server. We'll 
 const fs = require('fs');
 const { displayName, isDemoUser, createDemo, deleteExpiredDemos } = require('./demo');
 const { todayFor } = require('./dates');
-const { avatarColors } = require('./avatars');
+const { addAvatarColors } = require('./avatars');
 const Accounts = require('./accounts');
 const Tasks = require('./tasks');
 const Events = require('./events');
@@ -24,7 +24,7 @@ const Reminders = require('./reminders');
 const { Hearts } = require('./hearts');
 const { Rewards } = require('./rewards');
 const { Notifications } = require('./notifications');
-const safely = require('./routes/safely');
+const catchErrors = require('./routes/catch-errors');
 const addAccountRoutes = require('./routes/account');
 const addTaskRoutes = require('./routes/tasks');
 const addCalendarRoutes = require('./routes/calendar');
@@ -120,7 +120,7 @@ app.use(
 
 
 // Sends people who aren't logged in to the login page
-const auth = (req, res, next) => {
+const requireLogin = (req, res, next) => {
     if (!req.session.user) {
       return res.redirect('/login');
     }
@@ -185,7 +185,7 @@ app.get('/login', (req, res) => {
 });
 
 
-app.get('/group-selection', auth, (req, res) => {
+app.get('/group-selection', requireLogin, (req, res) => {
   res.status(200).render('pages/group-selection', { username: req.session.user, pageClass: 'blank-page' });
 });
 
@@ -195,8 +195,8 @@ app.get('/group-selection', auth, (req, res) => {
 // the home page is rendered
 
 app.post('/login', async (req, res) => {
-  db.tx(async t => {
-    const user = await t.oneOrNone(
+  db.tx(async transaction => {
+    const user = await transaction.oneOrNone(
       `SELECT username, password, group_id
          FROM
           users
@@ -244,19 +244,19 @@ app.get('/logout', (req,res) => {
   });
 });
 
-app.post('/register', safely(async (req, res) => {
+app.post('/register', catchErrors(async (req, res) => {
     //hash the password using bcrypt library
     
     // register creates a new user in the user database. It takes
     // the information that the user passes in (username, password)
     // and creates and inserts a new user into the user database
 
-    var uname = req.body.username;
-    console.log("USERNAME: ", uname);
-    const regquery = `insert into users (username, password, high_score, group_id ) values ($1, $2, 0, NULL);`;
-    if (uname && req.body.password) {
+    const username = req.body.username;
+    console.log("USERNAME: ", username);
+    const addUserQuery = `insert into users (username, password, high_score, group_id ) values ($1, $2, 0, NULL);`;
+    if (username && req.body.password) {
     const hash = await bcrypt.hash(req.body.password, 10);
-    db.any(regquery,[uname, hash])
+    db.any(addUserQuery,[username, hash])
     // if query execution succeeds
     // query results can be obtained
     // as shown below
@@ -275,7 +275,7 @@ app.post('/register', safely(async (req, res) => {
   }
 }));
 
-app.post('/create-group', auth, safely(async (req, res) => {
+app.post('/create-group', requireLogin, catchErrors(async (req, res) => {
   const { groupName } = req.body;
   const groupCode = Math.floor(100000 + Math.random() * 900000).toString(); // Generate a 6-digit code
 
@@ -290,7 +290,7 @@ app.post('/create-group', auth, safely(async (req, res) => {
   res.redirect('/home'); // Redirect to home after group creation
 }));
 
-app.post('/join-group', auth, safely(async (req, res) => {
+app.post('/join-group', requireLogin, catchErrors(async (req, res) => {
   const { groupCode } = req.body;
 
   // Find group by code
@@ -315,8 +315,8 @@ app.post('/join-group', auth, safely(async (req, res) => {
 // };
 
 
-app.use(auth);
-app.use(avatarColors(db));
+app.use(requireLogin);
+app.use(addAvatarColors(db));
 
 addAccountRoutes(app, { accounts, hearts });
 addTaskRoutes(app, { tasks, reminders });
@@ -378,8 +378,8 @@ app.get('/home', (req, res) => {
   .then( async (rows) => {
     res.status(200).render('pages/home', {
       high_score: rows[0].high_score,
-      heartsLeft: await hearts.left(req.session.user, todayFor(req)),
-      reminders: await reminders.waitingFor(req.session.user),
+      heartsLeft: await hearts.countLeft(req.session.user, todayFor(req)),
+      reminders: await reminders.findWaitingFor(req.session.user),
       pageClass: 'homepage'
     });
   })

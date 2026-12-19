@@ -6,7 +6,7 @@ class Reminders {
   }
 
   // Reminders waiting for this person
-  waitingFor(username) {
+  findWaitingFor(username) {
     return this.db.any(
       `SELECT reminders.task_id, reminders.from_user, tasks.task_name
          FROM reminders JOIN tasks ON tasks.id = reminders.task_id
@@ -17,7 +17,7 @@ class Reminders {
   }
 
   // Roommates' tasks that this person could send a reminder about
-  tasksToRemindAbout(groupId, username, today) {
+  findTasksToRemindAbout(groupId, username, today) {
     return this.db.any(
       `SELECT tasks.id, task_name, assigned_user, to_char(due_date, 'YYYY-MM-DD') AS due,
               reminders.task_id IS NOT NULL AS reminded

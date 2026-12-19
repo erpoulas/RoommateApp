@@ -14,7 +14,7 @@ function colorsFor(members) {
 }
 
 // Makes the colors available to every page, as "avatarColors"
-const avatarColors = db => async (req, res, next) => {
+const addAvatarColors = db => async (req, res, next) => {
   try {
     const members = await db.any(`SELECT username, color FROM users WHERE group_id = $1 ORDER BY username`, [req.session.groupId]);
     res.locals.avatarColors = colorsFor(members);
@@ -25,4 +25,4 @@ const avatarColors = db => async (req, res, next) => {
   }
 };
 
-module.exports = { COLORS, avatarColors, colorsFor };
+module.exports = { COLORS, addAvatarColors, colorsFor };

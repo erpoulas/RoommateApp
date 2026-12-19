@@ -6,7 +6,7 @@ class Events {
   }
 
   // Events that could fall between two days, including repeating ones that started earlier
-  between(groupId, firstDay, lastDay) {
+  findBetween(groupId, firstDay, lastDay) {
     return this.db.any(
       `SELECT id, title, kind, repeats,
               to_char(start_date, 'YYYY-MM-DD') AS start, to_char(end_date, 'YYYY-MM-DD') AS end

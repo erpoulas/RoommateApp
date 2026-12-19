@@ -24,7 +24,7 @@ class Rewards {
   }
 
   // The reward for the week that starts on this Monday. It stays the same until someone picks another one.
-  async forWeek(groupId, monday) {
+  async findForWeek(groupId, monday) {
     const row = await this.db.oneOrNone(
       `SELECT reward FROM rewards WHERE group_id = $1 AND week_start <= $2 ORDER BY week_start DESC LIMIT 1`,
       [groupId, monday]

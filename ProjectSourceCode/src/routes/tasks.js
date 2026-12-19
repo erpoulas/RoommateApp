@@ -8,7 +8,7 @@ const FREQUENCIES = ['daily', 'weekly', 'monthly'];
 function addTaskRoutes(app, { tasks, reminders }) {
   app.get('/tasks', inHousehold(async (req, res) => {
     const today = todayFor(req);
-    const open = await tasks.open(req.session.groupId);
+    const open = await tasks.findOpen(req.session.groupId);
 
     // A repeat waits under "Coming up again" until its own day, week or month
     const isLater = task => task.available > today;
@@ -23,7 +23,7 @@ function addTaskRoutes(app, { tasks, reminders }) {
       })),
       comingUp,
       dueCount: open.filter(task => task.due <= today && !isLater(task)).length,
-      reminders: await reminders.waitingFor(req.session.user),
+      reminders: await reminders.findWaitingFor(req.session.user),
       pageClass: 'light-page'
     });
   }));

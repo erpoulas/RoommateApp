@@ -6,7 +6,7 @@ const inHousehold = require('./in-household');
 
 function addRewardRoutes(app, { rewards }) {
   app.get('/rewards', inHousehold(async (req, res) => {
-    const picked = await rewards.forWeek(req.session.groupId, startOfWeek(todayFor(req)));
+    const picked = await rewards.findForWeek(req.session.groupId, startOfWeek(todayFor(req)));
     res.render('pages/rewards', { rewards: REWARDS.map(reward => ({ ...reward, isPicked: reward.id === picked })) });
   }));
 

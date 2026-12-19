@@ -25,9 +25,9 @@ function addCalendarRoutes(app, { tasks, events, hearts }) {
     const month = /^20\d\d-(0[1-9]|1[0-2])$/.test(req.query.month) ? req.query.month : today.slice(0, 7);
     const firstDay = `${month}-01`;
     const period = [req.session.groupId, firstDay, endOfMonth(firstDay)];
-    const monthEvents = await events.between(...period);
-    const timeOff = (await hearts.between(...period)).map(asEvent);
-    const days = daysOfMonth({ month, today, tasks: await tasks.forCalendar(...period), events: [...timeOff, ...monthEvents] });
+    const monthEvents = await events.findBetween(...period);
+    const timeOff = (await hearts.findBetween(...period)).map(asEvent);
+    const days = daysOfMonth({ month, today, tasks: await tasks.findForCalendar(...period), events: [...timeOff, ...monthEvents] });
 
     res.render('pages/calendar', {
       title: format(firstDay, { month: 'long', year: 'numeric' }),

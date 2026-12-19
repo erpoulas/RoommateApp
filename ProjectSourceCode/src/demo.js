@@ -48,22 +48,22 @@ function createDemo(db, today) {
   const suffix = `#demo-${crypto.randomBytes(4).toString('hex')}`;
   const usernameFor = name => (name ? name + suffix : null);
 
-  return db.tx(async t => {
-    const group = await t.one(
+  return db.tx(async transaction => {
+    const group = await transaction.one(
       `INSERT INTO groups (group_name, group_code, demo_created_at)
        VALUES ('Maple Street House', $1, NOW()) RETURNING id`,
       [crypto.randomInt(100000, 1000000).toString()]
     );
     // Finished tasks were done on the day they were due, "due" days from now.
     const addTask = ({ name, person, frequency, due }, completed) =>
-      t.one(
+      transaction.one(
         `INSERT INTO tasks (group_id, task_name, assigned_user, completed, frequency, due_date, completed_at)
          VALUES ($1, $2, $3, $4, $5, $6, CASE WHEN $4 THEN NOW() + $7 * INTERVAL '1 day' END) RETURNING id`,
         [group.id, name, usernameFor(person), completed, frequency, addDays(today, due), due]
       );
 
     for (const [index, { name, doneDaysAgo }] of PEOPLE.entries()) {
-      await t.none(
+      await transaction.none(
         `INSERT INTO users (username, password, high_score, group_id) VALUES ($1, $2, $3, $4)`,
         [usernameFor(name), unusablePassword, doneDaysAgo.length * 100, group.id]
       );
@@ -77,7 +77,7 @@ function createDemo(db, today) {
     for (const task of OPEN_TASKS) openTasks.push(await addTask(task, false));
 
     const addEvent = (title, kind, start, end, repeats) =>
-      t.none(
+      transaction.none(
         `INSERT INTO events (group_id, title, kind, start_date, end_date, repeats) VALUES ($1, $2, $3, $4, $5, $6)`,
         [group.id, title, kind, start, end, repeats]
       );
@@ -88,16 +88,16 @@ function createDemo(db, today) {
     await addEvent('Rent', 'bill', firstOfMonth, firstOfMonth, 'monthly');
 
     const dayOff = addDays(today, TIME_OFF.day);
-    await t.none(
+    await transaction.none(
       `INSERT INTO hearts (username, first_day, last_day, reason) VALUES ($1, $2, $2, $3)`,
       [usernameFor(TIME_OFF.name), dayOff, TIME_OFF.reason]
     );
 
     // Picked a while ago, so past weeks have a reward too
-    await t.none(`INSERT INTO rewards (group_id, week_start, reward) VALUES ($1, $2, 'drinks')`, [group.id, addDays(today, -60)]);
+    await transaction.none(`INSERT INTO rewards (group_id, week_start, reward) VALUES ($1, $2, 'drinks')`, [group.id, addDays(today, -60)]);
 
     // A reminder waiting for the visitor, about their first task
-    await t.none(`INSERT INTO reminders (task_id, from_user) VALUES ($1, $2)`, [openTasks[0].id, usernameFor('Maya')]);
+    await transaction.none(`INSERT INTO reminders (task_id, from_user) VALUES ($1, $2)`, [openTasks[0].id, usernameFor('Maya')]);
 
     return { username: usernameFor(PEOPLE[0].name), groupId: group.id };
   });
@@ -106,10 +106,10 @@ function createDemo(db, today) {
 // People go first: deleting a group only clears its members' group_id.
 // Its tasks are deleted along with it.
 function deleteExpiredDemos(db) {
-  return db.tx(async t => {
+  return db.tx(async transaction => {
     const expired = `SELECT id FROM groups WHERE demo_created_at < NOW() - INTERVAL '1 day'`;
-    await t.none(`DELETE FROM users WHERE group_id IN (${expired})`);
-    await t.none(`DELETE FROM groups WHERE id IN (${expired})`);
+    await transaction.none(`DELETE FROM users WHERE group_id IN (${expired})`);
+    await transaction.none(`DELETE FROM groups WHERE id IN (${expired})`);
   });
 }
 

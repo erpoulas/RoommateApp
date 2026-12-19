@@ -15,12 +15,12 @@ function addRoundupRoutes(app, { db, tasks, rewards, hearts }) {
     const monday = addDays(startOfWeek(today), -7 * ago);
     const sunday = addDays(monday, 6);
 
-    const done = await tasks.finishedBetween(groupId, monday, sunday, timeZoneOf(req));
+    const done = await tasks.findFinishedBetween(groupId, monday, sunday, timeZoneOf(req));
     const members = await db.any(`SELECT username FROM users WHERE group_id = $1 ORDER BY username`, [groupId]);
-    const open = await tasks.open(groupId);
+    const open = await tasks.findOpen(groupId);
     const isLeftThisWeek = task => task.due <= sunday && !(task.available > today);
 
-    const away = (await hearts.between(groupId, monday, sunday)).map(heart => heart.username);
+    const away = (await hearts.findBetween(groupId, monday, sunday)).map(heart => heart.username);
     const people = members
       .map(({ username }) => ({
         username,
@@ -31,7 +31,7 @@ function addRoundupRoutes(app, { db, tasks, rewards, hearts }) {
 
     const winners = winnersOf(people);
     const losers = losersOf(people);
-    const reward = await rewards.forWeek(groupId, monday);
+    const reward = await rewards.findForWeek(groupId, monday);
 
     res.render('pages/roundup', {
       title: ago === 0 ? 'This week' : ago === 1 ? 'Last week' : `${ago} weeks ago`,

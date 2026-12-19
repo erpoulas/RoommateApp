@@ -7,7 +7,7 @@ const inHousehold = require('./in-household');
 function addReminderRoutes(app, { reminders, notifications }) {
   app.get('/remind', inHousehold(async (req, res) => {
     const today = todayFor(req);
-    const tasks = await reminders.tasksToRemindAbout(req.session.groupId, req.session.user, today);
+    const tasks = await reminders.findTasksToRemindAbout(req.session.groupId, req.session.user, today);
     res.render('pages/remind', {
       pushKey: notifications.publicKey,
       tasks: tasks.map(task => ({ ...task, due: dueText(task.due, today) }))
