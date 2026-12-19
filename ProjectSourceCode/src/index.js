@@ -89,7 +89,7 @@ app.set('views', path.join(__dirname, 'views'));
 console.log(__dirname);
 app.use(bodyParser.json()); // specify the usage of JSON for parsing request body.
 //app.set('resources',path.join(__dirname,'resources'));
-app.use(express.static(__dirname+'/resources'));
+app.use(express.static(path.join(__dirname, '../public')));
 // path join is taking you to rpository 
 
 // Online, the host handles https and passes requests on. This lets the app know they were secure.
@@ -421,6 +421,10 @@ app.get('/leaderboard', function (req, res) {
   
   );
 
-const PORT = process.env.PORT || 3000; // online, the host picks the port
-module.exports = app.listen(PORT);
-console.log(`Server is listening on port ${PORT}`);
+// Vercel and the tests start the app themselves. Docker runs this file, so there it starts here.
+if (require.main === module) {
+  app.listen(3000);
+  console.log('Server is listening on port 3000');
+}
+
+module.exports = app;

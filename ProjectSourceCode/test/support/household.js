@@ -2,7 +2,7 @@
 
 const chai = require('chai');
 chai.use(require('chai-http'));
-const app = require('../../src/index');
+const app = require('../../src/index').listen(0); // any free port
 
 // All browsers share one server, so it's only closed once every test is done
 after(() => app.close());

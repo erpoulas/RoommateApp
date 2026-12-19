@@ -1,5 +1,5 @@
 // Creates the tables that don't exist yet. Docker does this by itself, but online
-// it runs before the server starts (see "online" in package.json).
+// it runs each time a new version is built (see vercel.json).
 
 const fs = require('fs');
 const path = require('path');

@@ -1,4 +1,4 @@
-// Turning push notifications on for a device. The browser side is in resources/js/notifications.js.
+// Turning push notifications on for a device. The browser side is in public/js/notifications.js.
 
 const inHousehold = require('./in-household');
 
