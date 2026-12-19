@@ -153,6 +153,7 @@ a.circle { color: var(--ink); font-weight: 700; text-decoration: none; }
 .circle-leaderboard { border-color: var(--yellow); }
 .circle-calendar { border-color: var(--purple); }
 .circle-roundup { border-color: #53C688; }
+.circle-remind { border-color: #FF3300; }
 .circle-household { border-color: var(--paper); }
 
 /* Tasks */
@@ -257,6 +258,25 @@ a.circle { color: var(--ink); font-weight: 700; text-decoration: none; }
 .group-code { font-size: 1.2rem; letter-spacing: 0.1em; }
 .member-list li { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
 .member-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/* Reminders */
+.reminder {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 10px 14px;
+  border-left: 6px solid #FF3300;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+}
+
+.reminder form { flex-shrink: 0; }
+.reminder span, .reminded { overflow-wrap: anywhere; }
+.reminded { color: #55637A; font-weight: 600; }
 
 /* Calendar */
 .page-wide { max-width: 1080px; }

@@ -5,6 +5,8 @@
     {{#if unassigned}}<button class="button button-small" onclick="randomizeTasks()">Randomize</button>{{/if}}
   </div>
 
+  {{> reminders}}
+
   {{#if unassigned}}
     <section class="task-section">
       <h2>Up for grabs</h2>

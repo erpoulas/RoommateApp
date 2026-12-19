@@ -1,0 +1,25 @@
+{{> nav}}
+<main class="page">
+  <h1>Remind a roommate</h1>
+  <p>They'll see it at the top of their Home and Tasks pages.</p>
+  <ul class="task-list">
+    {{#each tasks}}
+      <li class="task-item">
+        <span class="user-icon" aria-hidden="true">{{initial assigned_user}}</span>
+        <span class="task-text">
+          <span class="task-name">{{task_name}}</span>
+          <small>{{assigned_user}} · {{due}}</small>
+        </span>
+        {{#if reminded}}
+          <span class="reminded">Reminded</span>
+        {{else}}
+          <form method="post" action="/remind/{{id}}">
+            <button class="button button-small" aria-label="Remind {{assigned_user}} about {{task_name}}">Remind</button>
+          </form>
+        {{/if}}
+      </li>
+    {{else}}
+      <li class="empty">Your roommates have nothing left to do.</li>
+    {{/each}}
+  </ul>
+</main>

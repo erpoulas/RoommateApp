@@ -37,3 +37,11 @@ CREATE TABLE events (
     end_date DATE NOT NULL CHECK (end_date >= start_date),
     repeats VARCHAR(10) NOT NULL DEFAULT 'never' CHECK (repeats IN ('never', 'weekly', 'monthly'))
 );
+
+-- One waiting reminder per task, gone once it's dismissed
+DROP TABLE IF EXISTS reminders;
+CREATE TABLE reminders (
+    task_id INT PRIMARY KEY REFERENCES tasks(id) ON DELETE CASCADE,
+    from_user VARCHAR(50) NOT NULL REFERENCES users(username) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

@@ -15,9 +15,11 @@ const axios = require('axios'); // To make HTTP requests from our server. We'll 
 const fs = require('fs');
 const Tasks = require('./tasks');
 const Events = require('./events');
+const Reminders = require('./reminders');
 const addTaskRoutes = require('./routes/tasks');
 const addCalendarRoutes = require('./routes/calendar');
 const addRoundupRoutes = require('./routes/roundup');
+const addReminderRoutes = require('./routes/reminders');
 
 // *****************************************************
 // <!-- Section 2 : Connect to DB -->
@@ -59,6 +61,7 @@ const db = pgp(dbConfig);
 // Each of these looks after one part of the database
 const tasks = new Tasks(db);
 const events = new Events(db);
+const reminders = new Reminders(db);
 
 // test your database
 db.connect()
@@ -261,9 +264,10 @@ const auth = (req, res, next) => {
 };
 app.use(auth);
 
-addTaskRoutes(app, { tasks });
+addTaskRoutes(app, { tasks, reminders });
 addCalendarRoutes(app, { tasks, events });
 addRoundupRoutes(app, { db, tasks });
+addReminderRoutes(app, { reminders });
 
 app.get('/settings', async (req, res) => {
   try {
@@ -314,10 +318,11 @@ app.get('/home', (req, res) => {
   // displays information for the home screen, displays the user's data
   // their username, scores, etc
   db.any(`select * from users where username = $1`, [req.session.user])
-  .then( (rows) => {
+  .then( async (rows) => {
     res.status(200).render('pages/home', {
       username: req.session.user,
       high_score: rows[0].high_score,
+      reminders: await reminders.waitingFor(req.session.user),
       pageClass: 'homepage'
     });
   })

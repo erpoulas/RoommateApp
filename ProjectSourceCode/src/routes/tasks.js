@@ -5,7 +5,7 @@ const inHousehold = require('./in-household');
 
 const FREQUENCIES = ['daily', 'weekly', 'monthly'];
 
-function addTaskRoutes(app, { tasks }) {
+function addTaskRoutes(app, { tasks, reminders }) {
   app.get('/tasks', inHousehold(async (req, res) => {
     const today = todayFor(req);
     const open = await tasks.open(req.session.groupId);
@@ -22,6 +22,7 @@ function addTaskRoutes(app, { tasks }) {
         tasks: current.filter(task => task.assigned_user && task.frequency === frequency)
       })),
       comingUp,
+      reminders: await reminders.waitingFor(req.session.user),
       pageClass: 'homepage'
     });
   }));
