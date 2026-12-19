@@ -37,7 +37,7 @@ h1, h2, h3 {
   text-transform: uppercase;
 }
 
-h1 { flex: 1; color: var(--lime); font-size: 1.75rem; overflow-wrap: anywhere; }
+h1 { color: var(--lime); font-size: 1.75rem; overflow-wrap: anywhere; }
 h2 { font-size: 1.25rem; }
 h3 { font-size: 0.95rem; }
 ul { list-style: none; margin: 0; padding: 0; }
@@ -90,6 +90,8 @@ ul { list-style: none; margin: 0; padding: 0; }
   max-width: 680px;
   margin: 8px auto 0;
 }
+
+.top-title h1 { flex: 1; }
 
 .add-link { padding: 10px; color: var(--lime); font-family: var(--mono); text-decoration: none; text-transform: uppercase; white-space: nowrap; }
 
