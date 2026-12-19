@@ -61,10 +61,18 @@ function nextDueDate(frequency, due, today) {
 const availableOn = (frequency, due) =>
   ({ daily: due, weekly: startOfWeek(due), monthly: `${due.slice(0, 7)}-01` })[frequency];
 
+// Whether a guest, bill or event is on this day
+function isOnDay({ start, end, repeats }, day) {
+  if (day < start) return false;
+  if (repeats === 'weekly') return toDate(day).getUTCDay() === toDate(start).getUTCDay();
+  if (repeats === 'monthly') return day.slice(8) === start.slice(8) || (day === endOfMonth(day) && day.slice(8) < start.slice(8));
+  return day <= end;
+}
+
 // "due today", "due Dec 24" or "overdue since Dec 18"
 function dueText(day, today) {
   if (day === today) return 'due today';
   return day < today ? `overdue since ${shortDate(day)}` : `due ${shortDate(day)}`;
 }
 
-module.exports = { addDays, addMonths, availableOn, defaultDueDate, dueText, endOfMonth, format, isDay, nextDueDate, shortDate, startOfWeek, timeZoneOf, todayFor };
+module.exports = { addDays, addMonths, availableOn, defaultDueDate, dueText, endOfMonth, format, isDay, isOnDay, nextDueDate, shortDate, startOfWeek, timeZoneOf, todayFor };

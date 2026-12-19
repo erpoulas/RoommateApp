@@ -25,4 +25,28 @@ describe('The calendar', () => {
       expect((await ann.get(`/calendar?month=${month}`)).text).to.include('day-today');
     }
   });
+  it('shows a guest on every day of their stay', async () => {
+    await ann.post('/events').type('form').send({ title: 'Sam', kind: 'guest', start: '2031-03-03', end: '2031-03-05', repeats: 'never' });
+    const page = await ann.get('/calendar?month=2031-03');
+    expect(page.text.match(/<li class="guest"><span>Sam</g)).to.have.lengthOf(3);
+  });
+
+  it('repeats a bill every month until it is removed', async () => {
+    await ann.post('/events').type('form').send({ title: 'Internet', kind: 'bill', start: '2031-01-31', repeats: 'monthly' });
+    const page = await ann.get('/calendar?month=2031-02');
+    expect(page.text.match(/<li class="bill"><span>Internet</g)).to.have.lengthOf(1);
+    const [, id] = page.text.match(/remove-event\/(\d+)/);
+
+    const [stranger] = await newHousehold('Stranger');
+    await stranger.post(`/remove-event/${id}`);
+    expect((await ann.get('/calendar?month=2031-02')).text).to.include('Internet');
+    await ann.post(`/remove-event/${id}`);
+    expect((await ann.get('/calendar?month=2031-02')).text).to.not.include('Internet');
+  });
+
+  it('asks for a name and a real date', async () => {
+    const event = { title: 'Party', kind: 'event', start: '2031-03-03', repeats: 'never' };
+    expect(await ann.post('/events').type('form').send({ ...event, title: ' ' })).to.have.status(400);
+    expect(await ann.post('/events').type('form').send({ ...event, start: '2031-02-31' })).to.have.status(400);
+  });
 });

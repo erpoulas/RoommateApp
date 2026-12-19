@@ -14,6 +14,7 @@ const bcrypt = require('bcryptjs'); //  To hash passwords
 const axios = require('axios'); // To make HTTP requests from our server. We'll learn more about it in Part C.
 const fs = require('fs');
 const Tasks = require('./tasks');
+const Events = require('./events');
 const addTaskRoutes = require('./routes/tasks');
 const addCalendarRoutes = require('./routes/calendar');
 
@@ -56,6 +57,7 @@ const db = pgp(dbConfig);
 
 // Each of these looks after one part of the database
 const tasks = new Tasks(db);
+const events = new Events(db);
 
 // test your database
 db.connect()
@@ -259,7 +261,7 @@ const auth = (req, res, next) => {
 app.use(auth);
 
 addTaskRoutes(app, { tasks });
-addCalendarRoutes(app, { tasks });
+addCalendarRoutes(app, { tasks, events });
 
 app.get('/settings', async (req, res) => {
   try {

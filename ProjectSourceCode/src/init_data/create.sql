@@ -25,3 +25,15 @@ CREATE TABLE tasks (
     completed_at TIMESTAMPTZ DEFAULT NULL,
     available_on DATE DEFAULT NULL -- a repeat can't be ticked off before this day
 );
+
+-- Guests, bills and house events, shown on the group calendar
+DROP TABLE IF EXISTS events;
+CREATE TABLE events (
+    id SERIAL PRIMARY KEY,
+    group_id INT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+    title VARCHAR(100) NOT NULL,
+    kind VARCHAR(10) NOT NULL CHECK (kind IN ('guest', 'bill', 'event')),
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL CHECK (end_date >= start_date),
+    repeats VARCHAR(10) NOT NULL DEFAULT 'never' CHECK (repeats IN ('never', 'weekly', 'monthly'))
+);

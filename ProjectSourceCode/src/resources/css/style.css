@@ -281,7 +281,7 @@ a.circle { color: var(--ink); font-weight: 700; text-decoration: none; }
 
 .day-outside { opacity: 0.35; }
 .day-today { box-shadow: 0 0 0 3px var(--cyan); }
-.day-label, .show-past { display: none; }
+.day-label, .show-past, .add-link { display: none; }
 .day-number, .day-label { font-weight: 700; }
 
 .day li {
@@ -293,8 +293,21 @@ a.circle { color: var(--ink); font-weight: 700; text-decoration: none; }
 }
 
 .day li small { display: block; }
+.day .guest { background: #C9EEF7; }
+.day .bill { background: #FFD9CF; }
+.day .event { background: #E6D0F3; }
 .day .repeat { background: transparent; box-shadow: inset 0 0 0 1px var(--lime-dark); }
 .day small::first-letter { text-transform: uppercase; }
+
+.calendar-form { margin: 24px 0 0; }
+.calendar-form form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.calendar-form form + h2 { margin-top: 24px; }
+.calendar-form label { flex: 1 1 140px; font-size: 0.85rem; font-weight: 600; }
+.calendar-form input, .calendar-form select { display: block; width: 100%; height: 46px; }
+.calendar-form .wide { flex-basis: 220px; }
+.calendar-form label[hidden] { display: none; }
+.day .done { background: #E2E8F0; }
+.day .done span { text-decoration: line-through; }
 
 @media (hover: hover) {
   .button:hover { background: var(--lime-dark); color: var(--ink); }
@@ -316,7 +329,7 @@ a.circle { color: var(--ink); font-weight: 700; text-decoration: none; }
   .task-item input[type="checkbox"] { margin: 8px 0 8px 8px; }
 
   .calendar:not(.with-past) .day-past { display: none; }
-  .show-past { display: inline-block; margin: 16px 4px 0 0; }
+  .show-past, .add-link { display: inline-block; margin: 16px 4px 0 0; }
   .day-label { display: block; }
   .day { min-height: 0; margin-bottom: 10px; padding: 12px; font-size: 0.95rem; }
 }

@@ -9,6 +9,7 @@
   </div>
   {{#if isEmpty}}<p class="empty">Nothing is planned this month.</p>{{/if}}
 
+  <a href="#add" class="button button-small add-link">Add</a>
   {{#if isCurrentMonth}}<button type="button" class="button button-small button-outline show-past">Show earlier days</button>{{/if}}
   <div class="calendar">
     <div class="weekday">Mon</div><div class="weekday">Tue</div><div class="weekday">Wed</div><div class="weekday">Thu</div>
@@ -18,6 +19,9 @@
         <span class="day-number">{{number}}</span>
         <span class="day-label">{{label}}</span>
         <ul>
+          {{#each events}}
+            <li class="{{kind}}"><span>{{title}}</span> <small>{{kind}}</small></li>
+          {{/each}}
           {{#each tasks}}
             <li class="{{#if completed}}done{{/if}}{{#if isRepeat}}repeat{{/if}}">
               <span>{{task_name}}</span>
@@ -28,6 +32,39 @@
       </div>
     {{/each}}
   </div>
+
+  <section class="panel calendar-form" id="add">
+    <h2>Add to the calendar</h2>
+    <form method="post" action="/events">
+      <label>What is it?
+        <select name="kind">
+          <option value="guest">Guest</option>
+          <option value="bill">Rent or bill</option>
+          <option value="event">House event</option>
+        </select>
+      </label>
+      <label class="wide">Name <input type="text" name="title" maxlength="100" required></label>
+      <label>Date <input type="date" name="start" value="{{today}}" required></label>
+      <label data-for="guest">Until <input type="date" name="end"></label>
+      <label data-for="bill event">Repeats
+        <select name="repeats">
+          <option value="never">Never</option>
+          <option value="weekly">Every week</option>
+          <option value="monthly">Every month</option>
+        </select>
+      </label>
+      <button class="button button-small">Add</button>
+    </form>
+    {{#if events}}
+      <h2>Guests, bills and events this month</h2>
+      <ul class="member-list">
+        {{#each events}}
+          <li><span class="member-name">{{title}} <small>{{when}}</small></span>
+            {{> remove action=(concat "/remove-event/" id) name=title}}</li>
+        {{/each}}
+      </ul>
+    {{/if}}
+  </section>
 </main>
 
 <script>
@@ -36,4 +73,12 @@
     document.querySelector('.calendar').classList.add('with-past');
     event.target.remove();
   });
+
+  // Guests have an end date, bills and events can repeat
+  const kind = document.querySelector('.calendar-form [name="kind"]');
+  const showFields = () => document.querySelectorAll('.calendar-form [data-for]').forEach(label => {
+    label.hidden = !label.dataset.for.split(' ').includes(kind.value);
+  });
+  kind.addEventListener('change', showFields);
+  showFields();
 </script>
