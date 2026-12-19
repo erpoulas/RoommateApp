@@ -298,7 +298,7 @@ app.post('/complete-task/:taskId', async (req, res) => {
       const taskId = req.params.taskId;
 
       // ✅ Fetch the task to get the assigned user
-      const task = await db.oneOrNone(`SELECT assigned_user FROM tasks WHERE id = $1`, [taskId]);
+      const task = await db.oneOrNone(`SELECT assigned_user FROM tasks WHERE id = $1 AND group_id = $2 AND completed = FALSE`, [taskId, req.session.groupId]);
 
       if (!task) {
           return res.status(404).send("Task not found.");
