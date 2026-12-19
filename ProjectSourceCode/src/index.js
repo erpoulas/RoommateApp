@@ -33,6 +33,7 @@ const addRoundupRoutes = require('./routes/roundup');
 const addReminderRoutes = require('./routes/reminders');
 const addRewardRoutes = require('./routes/rewards');
 const addNotificationRoutes = require('./routes/notifications');
+const addErrorPages = require('./routes/errors');
 
 // *****************************************************
 // <!-- Section 2 : Connect to DB -->
@@ -416,6 +417,9 @@ app.get('/leaderboard', function (req, res) {
   }
   
   );
+
+// These come last, so they only catch what nothing else answered
+addErrorPages(app);
 
 // Vercel and the tests start the app themselves. Docker runs this file, so there it starts here.
 if (require.main === module) {
