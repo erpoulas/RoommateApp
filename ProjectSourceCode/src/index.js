@@ -15,6 +15,7 @@ const axios = require('axios'); // To make HTTP requests from our server. We'll 
 const fs = require('fs');
 const { displayName, isDemoUser, createDemo, deleteExpiredDemos } = require('./demo');
 const { todayFor } = require('./dates');
+const { avatarColors } = require('./avatars');
 const Tasks = require('./tasks');
 const Events = require('./events');
 const Reminders = require('./reminders');
@@ -305,6 +306,7 @@ const auth = (req, res, next) => {
     next();
 };
 app.use(auth);
+app.use(avatarColors(db));
 
 addTaskRoutes(app, { tasks, reminders });
 addCalendarRoutes(app, { tasks, events });
