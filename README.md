@@ -6,10 +6,13 @@ Spruce turns shared housework into a game. Everyone sees who is doing what and w
 
 ![Spruce on a phone: home, tasks, calendar, weekly roundup and leaderboard](app-images/phone-pages.jpg)
 
-## Why Spruce
+## Our goal
+Our goal for this project is to minimize conflicts caused by cleaning schedule challenges in college living situations. We aim to develop a more efficient and user-friendly scheduling system that prioritizes fairness and accountability among roommates.
+
+## Why we made Spruce
 Living with roommates often goes wrong over small things: the dishes nobody claims, the trash that's always "someone else's turn", and the awkward message asking for help. Group chats bury it, and a paper chore chart on the fridge stops being updated after a week.
 
-Spruce is for college students and anyone else who shares a home. It gives a household:
+We made Spruce for college students and anyone else who shares a home. It gives a household:
 
 - **Fairness.** Chores can be handed out at random, so nobody has to be the boss.
 - **Accountability.** The weekly roundup shows what got done and who did it.
@@ -43,7 +46,7 @@ Spruce is for college students and anyone else who shares a home. It gives a hou
 | Accounts | express-session, stored in the database, with passwords hashed by bcrypt |
 | Notifications | Web Push, with a service worker |
 | Tests | Mocha, Chai |
-| Running it | Docker Compose, Render |
+| Running it | Docker Compose, Vercel, Neon |
 | Design | Figma |
 
 ### How the code is organized
@@ -54,7 +57,9 @@ Each file in `ProjectSourceCode/src` has one job:
 - `calendar.js` and `dates.js` work out what happens on which day, `roundup.js` who won and lost the week, and `avatars.js` who gets which color.
 - `demo.js` creates and cleans up the sample households.
 - `routes/` connects web addresses to pages, with one file per feature.
-- `views/` holds the pages, and `resources/` holds the styles, images and browser scripts.
+- `views/` holds the pages.
+
+The styles, images and browser scripts are in `ProjectSourceCode/public`.
 
 ## Run it on your computer
 You need [Docker](https://www.docker.com/products/docker-desktop/).
@@ -92,18 +97,20 @@ VAPID_PRIVATE_KEY=...
 Keep the private key secret. Browsers only allow notifications on `localhost` or an `https` address, and iPhones only after the app is added to the Home Screen.
 
 ## Put it online
-[render.yaml](render.yaml) describes the setup for [Render](https://render.com), which runs the app. The database can be any Postgres. [Neon](https://neon.com) has a free one that doesn't expire.
+[Vercel](https://vercel.com) runs the app, and [Neon](https://neon.com) keeps the database. Both have a free plan.
 
-1. Create a database and copy its address (it starts with `postgresql://`).
-2. On Render, choose **New > Blueprint** and pick this repository.
-3. Paste the database address as `DATABASE_URL`, and your two VAPID keys for push notifications.
-
-The tables are created the first time the app starts. On Render's free plan the app goes to sleep after 15 quiet minutes, so the next visit takes about a minute to load.
+1. Create a database on Neon and copy its pooled address (it starts with `postgresql://`).
+2. On Vercel, add a new project from this repository and set its **Root Directory** to `ProjectSourceCode`.
+3. Add these environment variables: `DATABASE_URL` (the address), `SESSION_SECRET` (a long random text), and `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` for push notifications.
+4. Deploy. [vercel.json](ProjectSourceCode/vercel.json) creates the tables and includes the pages.
 
 ## Design and planning
 - [App proposal presentation](https://docs.google.com/presentation/d/17TcnWHy2mB_vClbLAPpuz7lBqJ3q0ctNeBcWGRcaYcU/edit?usp=sharing)
-- [First Figma mockup](https://www.figma.com/design/h1DYk595fd7bzPT30PCPFL/Untitled?node-id=0-1&t=Frz4uOJLe1aDKqEf-0)
-- [Figma prototype](https://www.figma.com/proto/m3pE2Os6Lo8diyJmlAYA04/Untitled?node-id=1-2&p=f&t=ac6xwuvMJWMKXFJq-0&scaling=scale-down&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=1%3A2)
+- [Initial Figma app mockup](https://www.figma.com/design/h1DYk595fd7bzPT30PCPFL/Untitled?node-id=0-1&t=Frz4uOJLe1aDKqEf-0)
+- [Future implementation design (Figma prototype)](https://www.figma.com/proto/m3pE2Os6Lo8diyJmlAYA04/Untitled?node-id=1-2&p=f&t=ac6xwuvMJWMKXFJq-0&scaling=scale-down&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=1%3A2)
+
+## Credits
+We based the look of the app on the Figma design linked above. Design credit goes to its designer.
 
 ## Team
-Spruce started as a team project. See [everyone who contributed](https://github.com/erpoulas/RoommateApp/graphs/contributors).
+Spruce is a group project. See [everyone who contributed to our code](https://github.com/erpoulas/RoommateApp/graphs/contributors).
