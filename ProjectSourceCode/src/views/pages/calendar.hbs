@@ -1,37 +1,53 @@
-{{> nav}}
-<main class="page page-wide">
-  <div class="page-header">
-    <h1>{{title}}</h1>
-    <div class="period-links">
-      <a href="/calendar?month={{previous}}" class="button button-small button-outline" aria-label="Previous month">←</a>
-      <a href="/calendar?month={{next}}" class="button button-small button-outline" aria-label="Next month">→</a>
+{{#> top title="Group calendar"}}<a href="#add" class="add-link">+ Add</a>{{/top}}
+<main class="page">
+  <div class="calendar-card">
+    <div class="page-header">
+      <h2>{{title}}</h2>
+      <div class="period-links">
+        <a href="/calendar?month={{previous}}" aria-label="Previous month">←</a>
+        <a href="/calendar?month={{next}}" aria-label="Next month">→</a>
+      </div>
+    </div>
+    <div class="calendar">
+      <div class="weekday">Mon</div><div class="weekday">Tue</div><div class="weekday">Wed</div><div class="weekday">Thu</div>
+      <div class="weekday">Fri</div><div class="weekday">Sat</div><div class="weekday">Sun</div>
+      {{#each days}}
+        <div class="day{{#if isOutside}} day-outside{{/if}}{{#if isToday}} day-today{{/if}}">
+          <span class="day-number">{{number}}</span>
+          <ul>
+            {{#each events}}
+              <li class="{{kind}}"><span>{{title}}</span> <small>{{kind}}</small></li>
+            {{/each}}
+            {{#each tasks}}
+              <li class="{{#if completed}}done{{/if}}{{#if isRepeat}}repeat{{/if}}">
+                <span>{{task_name}}</span>
+                <small>{{#if assigned_user}}{{displayName assigned_user}}{{else}}Up for grabs{{/if}}{{#if completed}} · done{{/if}}</small>
+              </li>
+            {{/each}}
+          </ul>
+        </div>
+      {{/each}}
     </div>
   </div>
   {{#if isEmpty}}<p class="empty">Nothing is planned this month.</p>{{/if}}
 
-  <a href="#add" class="button button-small add-link">Add</a>
-  {{#if isCurrentMonth}}<button type="button" class="button button-small button-outline show-past">Show earlier days</button>{{/if}}
-  <div class="calendar">
-    <div class="weekday">Mon</div><div class="weekday">Tue</div><div class="weekday">Wed</div><div class="weekday">Thu</div>
-    <div class="weekday">Fri</div><div class="weekday">Sat</div><div class="weekday">Sun</div>
+  {{!-- The squares are too small for words on a phone, so there they show dots and this list has the details --}}
+  <section class="agenda">
+    <h2>What's on</h2>
     {{#each days}}
-      <div class="day{{#if isOutside}} day-outside{{/if}}{{#if isToday}} day-today{{/if}}{{#if isPast}} day-past{{/if}}{{#if isEmpty}} day-empty{{/if}}">
-        <span class="day-number">{{number}}</span>
-        <span class="day-label">{{label}}</span>
-        <ul>
-          {{#each events}}
-            <li class="{{kind}}"><span>{{title}}</span> <small>{{kind}}</small></li>
-          {{/each}}
-          {{#each tasks}}
-            <li class="{{#if completed}}done{{/if}}{{#if isRepeat}}repeat{{/if}}">
-              <span>{{task_name}}</span>
-              <small>{{#if assigned_user}}{{displayName assigned_user}}{{else}}Up for grabs{{/if}}{{#if completed}} · done{{/if}}</small>
-            </li>
-          {{/each}}
-        </ul>
-      </div>
+      {{#unless isEmpty}}
+        {{#unless isPast}}
+          <h3>{{label}}</h3>
+          <ul>
+            {{#each events}}<li class="agenda-item {{kind}}">{{title}}</li>{{/each}}
+            {{#each tasks}}
+              <li class="agenda-item{{#if completed}} done{{/if}}">{{> avatar username=assigned_user}} <span>{{task_name}}</span></li>
+            {{/each}}
+          </ul>
+        {{/unless}}
+      {{/unless}}
     {{/each}}
-  </div>
+  </section>
 
   <section class="panel calendar-form" id="add">
     <h2>Add to the calendar</h2>
@@ -68,12 +84,6 @@
 </main>
 
 <script>
-  // On phones the list starts at today
-  document.querySelector('.show-past')?.addEventListener('click', event => {
-    document.querySelector('.calendar').classList.add('with-past');
-    event.target.remove();
-  });
-
   // Guests have an end date, bills and events can repeat
   const kind = document.querySelector('.calendar-form [name="kind"]');
   const showFields = () => document.querySelectorAll('.calendar-form [data-for]').forEach(label => {

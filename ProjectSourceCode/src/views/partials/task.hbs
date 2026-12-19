@@ -1,5 +1,5 @@
 <li class="task-item">
-  <span class="user-icon" aria-hidden="true">{{#if assigned_user}}{{initial assigned_user}}{{else}}?{{/if}}</span>
+  {{> avatar username=assigned_user}}
   <span class="task-text">
     <span class="task-name">{{task_name}}</span>
     <small>{{#if assigned_user}}{{displayName assigned_user}}{{else}}{{frequency}}{{/if}} · {{due}}</small>

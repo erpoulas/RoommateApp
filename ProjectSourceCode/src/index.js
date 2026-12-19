@@ -43,8 +43,7 @@ const hbs = handlebars.create({
       rank: index => index + 1, // Lists count from 0, ranks from 1
       displayName,
       concat: (a, b) => `${a}${b}`,
-      canFinish: task => Boolean(task.assigned_user) && !task.isLater,
-      initial: username => displayName(username).charAt(0).toUpperCase()
+      canFinish: task => Boolean(task.assigned_user) && !task.isLater
   }
 });
 /*
@@ -365,7 +364,6 @@ app.get('/home', (req, res) => {
   db.any(`select * from users where username = $1`, [req.session.user])
   .then( async (rows) => {
     res.status(200).render('pages/home', {
-      username: req.session.user,
       high_score: rows[0].high_score,
       reminders: await reminders.waitingFor(req.session.user),
       pageClass: 'homepage'

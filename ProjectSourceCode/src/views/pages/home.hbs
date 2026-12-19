@@ -1,14 +1,13 @@
-{{> nav}}
+{{#> top title="Your group"}}{{/top}}
 <main class="page home">
-  <h1>{{#if isDemo}}Welcome home!{{else}}Hi, {{username}}!{{/if}}</h1>
+  <div class="avatar-group">{{#each avatarColors}}{{> avatar username=@key}}{{/each}}</div>
   <p>You have <strong>{{high_score}} karma</strong>. Finish a task to earn 100 more.</p>
   {{> reminders}}
   <div class="circles">
-    <a href="/tasks" class="circle circle-tasks">Task list</a>
-    <a href="/leaderboard" class="circle circle-leaderboard">Leader&shy;board</a>
-    <a href="/calendar" class="circle circle-calendar">Group calendar</a>
-    <a href="/roundup" class="circle circle-roundup">Weekly roundup</a>
+    <a href="/tasks" class="circle circle-tasks">Task<br>list</a>
+    <a href="/calendar" class="circle circle-calendar">Group<br>calendar</a>
+    <a href="/leaderboard" class="circle circle-leaderboard">Leader<br>board</a>
+    <a href="/roundup" class="circle circle-roundup">Weekly<br>round-up</a>
     <a href="/remind" class="circle circle-remind">Remind</a>
-    <a href="/settings" class="circle circle-household">Household</a>
   </div>
 </main>

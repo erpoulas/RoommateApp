@@ -29,9 +29,9 @@ function addCalendarRoutes(app, { tasks, events }) {
       next: addMonths(month, 1),
       days,
       isEmpty: days.every(day => day.isEmpty),
-      isCurrentMonth: month === today.slice(0, 7),
       events: monthEvents.map(event => ({ ...event, when: whenText(event) })),
-      today
+      today,
+      pageClass: 'light-page'
     });
   }));
 

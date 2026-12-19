@@ -22,8 +22,9 @@ function addTaskRoutes(app, { tasks, reminders }) {
         tasks: current.filter(task => task.assigned_user && task.frequency === frequency)
       })),
       comingUp,
+      dueCount: open.filter(task => task.due <= today && !isLater(task)).length,
       reminders: await reminders.waitingFor(req.session.user),
-      pageClass: 'homepage'
+      pageClass: 'light-page'
     });
   }));
 

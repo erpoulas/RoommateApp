@@ -28,6 +28,6 @@ describe('The weekly roundup', () => {
     await ann.post('/add-task').send({ taskName: 'Mop', frequency: 'daily' });
     await ann.post('/random-assign-tasks');
     await ann.post(`/complete-task/${taskIds(await ann.get('/tasks'))[0]}`);
-    expect((await ann.get('/roundup')).text).to.include('class="winner"').and.to.include('+100 karma');
+    expect((await ann.get('/roundup')).text).to.include('class="winner"').and.to.include('+100</strong>karma');
   });
 });

@@ -1,11 +1,10 @@
-{{> nav}}
+{{#> top title="Remind"}}{{/top}}
 <main class="page">
-  <h1>Remind a roommate</h1>
-  <p>They'll see it at the top of their Home and Tasks pages{{#if pushKey}}, and get a notification if they turned them on{{/if}}.</p>
+  <p>Nudge a roommate about a task. They'll see it at the top of their Home and Tasks pages{{#if pushKey}}, and get a notification if they turned them on{{/if}}.</p>
   <ul class="task-list">
     {{#each tasks}}
       <li class="task-item">
-        <span class="user-icon" aria-hidden="true">{{initial assigned_user}}</span>
+        {{> avatar username=assigned_user}}
         <span class="task-text">
           <span class="task-name">{{task_name}}</span>
           <small>{{displayName assigned_user}} · {{due}}</small>

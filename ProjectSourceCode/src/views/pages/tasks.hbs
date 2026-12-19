@@ -1,15 +1,15 @@
-{{> nav}}
+{{#> top title="Group tasks"}}{{/top}}
 <main class="page">
-  <div class="page-header">
-    <h1>Group tasks</h1>
-    {{#if unassigned}}<button class="button button-small" onclick="randomizeTasks()">Randomize</button>{{/if}}
-  </div>
+  <div class="ring"><strong>{{dueCount}}</strong>Due<br>today</div>
 
   {{> reminders}}
 
   {{#if unassigned}}
     <section class="task-section">
-      <h2>Up for grabs</h2>
+      <div class="section-header">
+        <h2>Up for grabs</h2>
+        <button class="button button-small button-dark" onclick="randomizeTasks()">Randomize</button>
+      </div>
       <ul class="task-list">
         {{#each unassigned}}{{> task}}{{/each}}
       </ul>

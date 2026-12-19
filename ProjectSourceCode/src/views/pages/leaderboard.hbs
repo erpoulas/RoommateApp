@@ -1,17 +1,16 @@
-{{> nav}}
+{{#> top title="Leaderboard"}}{{/top}}
 <main class="page">
-  <h1>Leaderboard</h1>
   {{> message}}
   <table class="leaderboard-table">
-    <thead>
+    <thead class="visually-hidden">
       <tr><th>Rank</th><th>Roommate</th><th>Karma</th></tr>
     </thead>
     <tbody>
       {{#each users}}
         <tr>
           <td>{{rank @index}}</td>
-          <td>{{displayName username}}</td>
-          <td>{{high_score}}</td>
+          <td><span class="person">{{> avatar username=username}} {{displayName username}}</span></td>
+          <td><span class="score">{{high_score}}<small>Karma</small></span></td>
         </tr>
       {{/each}}
     </tbody>
