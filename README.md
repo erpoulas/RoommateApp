@@ -111,6 +111,3 @@ Keep the private key secret. Browsers only allow notifications on `localhost` or
 
 ## Credits
 Our teammate [@emta6](https://github.com/emta6) made the Figma designs that the look of the app is based on.
-
-## Team
-Spruce is a group project. See [everyone who contributed to our code](https://github.com/erpoulas/RoommateApp/graphs/contributors).
