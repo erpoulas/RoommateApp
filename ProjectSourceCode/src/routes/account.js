@@ -1,4 +1,4 @@
-// Your own account: avatar color, hearts and password
+// Your own account: avatar color, hearts, password and deleting it
 
 const { MIN_PASSWORD_LENGTH } = require('../accounts');
 const { COLORS } = require('../avatars');
@@ -56,6 +56,12 @@ function addAccountRoutes(app, { accounts, hearts }) {
     const changed = await accounts.changePassword(req.session.user, current, next);
     if (!changed) return showAccount(req, res, 400, "Your current password isn't right.");
     return showAccount(req, res, 200, 'Your password is changed.');
+  }));
+
+  app.post('/account/delete', inHousehold(async (req, res) => {
+    const removed = await accounts.remove(req.session.user, String(req.body.password || ''));
+    if (!removed) return showAccount(req, res, 400, "Your password isn't right, so nothing was deleted.");
+    req.session.destroy(() => res.render('pages/logout', { message: 'Your account is deleted.' }));
   }));
 }
 

@@ -48,5 +48,15 @@
       </form>
     </section>
     <a href="/logout" class="button button-dark">Log out</a>
+
+    <details class="panel panel-red delete-account">
+      <summary>Delete my account</summary>
+      <p>This deletes your karma, your hearts and your account for good. Your open tasks go up for grabs.</p>
+      <form method="post" action="/account/delete" class="stacked-form">
+        <label for="password">Enter your password to confirm</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+        <button class="button button-dark">Delete my account</button>
+      </form>
+    </details>
   {{/unless}}
 </main>

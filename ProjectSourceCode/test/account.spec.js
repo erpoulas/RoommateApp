@@ -1,5 +1,6 @@
 const { app, chai, newHousehold } = require('./support/household');
 const { expect } = chai;
+const db = require('../src/database');
 
 describe('The account page', () => {
   it('changes your avatar color for everyone', async () => {
@@ -31,5 +32,27 @@ describe('The account page', () => {
     const visitor = chai.request.agent(app);
     await visitor.post('/demo');
     expect((await visitor.get('/account')).text).to.include('Your color').and.to.not.include('Change password');
+  });
+
+  it('deletes your account, if you enter your password', async () => {
+    const [ann, ben] = await newHousehold('Ann', 'Ben');
+    const remove = password => ann.post('/account/delete').type('form').send({ password });
+    expect(await remove('wrong')).to.have.status(400);
+    expect((await ben.get('/leaderboard')).text).to.include(ann.username);
+
+    const onAnotherDevice = chai.request.agent(app);
+    await onAnotherDevice.post('/login').send(ann.account);
+    expect((await remove(ann.account.password)).text).to.include('Your account is deleted');
+
+    expect((await ben.get('/leaderboard')).text).to.not.include(ann.username);
+    expect((await onAnotherDevice.get('/home')).redirects.pop()).to.match(/\/login$/);
+    expect(await chai.request(app).post('/login').send(ann.account)).to.have.status(400);
+  });
+
+  it('deletes the household along with the last person in it', async () => {
+    const [ann] = await newHousehold('Ann');
+    const { group_id } = await db.one('SELECT group_id FROM users WHERE username = $1', [ann.username]);
+    await ann.post('/account/delete').type('form').send({ password: ann.account.password });
+    expect(await db.any('SELECT id FROM groups WHERE id = $1', [group_id])).to.deep.equal([]);
   });
 });

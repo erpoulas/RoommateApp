@@ -427,6 +427,10 @@ a.circle { color: var(--ink); font-weight: 700; text-decoration: none; }
 .panel .stacked-form { margin: 0; }
 .panel .stacked-form label { color: inherit; }
 
+.delete-account { margin-top: 28px; }
+.delete-account summary { padding: 8px 0; font-weight: 700; }
+.delete-account p { margin: 8px 0 12px; }
+
 /* Hearts */
 .heart-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 700; }
 .heart-row + p { margin: 10px 0 16px; }
