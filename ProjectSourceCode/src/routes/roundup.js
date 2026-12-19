@@ -1,6 +1,7 @@
 // The weekly roundup: what got done, who did it and what's left
 
 const { addDays, dueText, shortDate, startOfWeek, timeZoneOf, todayFor } = require('../dates');
+const { winnersOf } = require('../roundup');
 const inHousehold = require('./in-household');
 
 function addRoundupRoutes(app, { db, tasks }) {
@@ -17,6 +18,10 @@ function addRoundupRoutes(app, { db, tasks }) {
     const open = await tasks.open(groupId);
     const isLeftThisWeek = task => task.due <= sunday && !(task.available > today);
 
+    const people = members
+      .map(({ username }) => ({ username, tasks: done.filter(task => task.assigned_user === username) }))
+      .sort((a, b) => b.tasks.length - a.tasks.length);
+
     res.render('pages/roundup', {
       title: ago === 0 ? 'This week' : ago === 1 ? 'Last week' : `${ago} weeks ago`,
       range: `${shortDate(monday)} – ${shortDate(sunday)}`,
@@ -25,9 +30,10 @@ function addRoundupRoutes(app, { db, tasks }) {
       isCurrent: ago === 0,
       doneCount: done.length,
       oneDone: done.length === 1,
-      people: members
-        .map(({ username }) => ({ username, tasks: done.filter(task => task.assigned_user === username) }))
-        .sort((a, b) => b.tasks.length - a.tasks.length),
+      people,
+      winners: winnersOf(people),
+      isTie: winnersOf(people).length > 1,
+      winnerKarma: people[0].tasks.length * 100,
       remaining: open.filter(isLeftThisWeek).map(task => ({ ...task, due: dueText(task.due, today) }))
     });
   }));

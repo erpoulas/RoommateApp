@@ -9,6 +9,17 @@
   </div>
   <p class="roundup-total">{{range}} · <strong>{{doneCount}} {{#if oneDone}}task{{else}}tasks{{/if}} done</strong></p>
 
+  {{#if winners}}
+    <section class="winner">
+      <h2>{{#if isCurrent}}In the lead this week{{else}}Winner of the week{{/if}}</h2>
+      <div class="winner-icons" aria-hidden="true">{{#each winners}}<span class="user-icon">{{initial this}}</span>{{/each}}</div>
+      <p class="winner-names">{{#each winners}}{{#unless @first}} and {{/unless}}{{displayName this}}{{/each}}</p>
+      <p class="winner-karma">+{{winnerKarma}} karma{{#if isTie}} each{{/if}}</p>
+    </section>
+    <script src="/js/confetti.js"></script>
+    <script>celebrate();</script>
+  {{/if}}
+
   <section class="panel">
     <h2>Who did what</h2>
     <ul class="member-list">
