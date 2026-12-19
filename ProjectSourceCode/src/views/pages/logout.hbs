@@ -4,3 +4,10 @@
   {{> message}}
   <a href="/login" class="button">Back to login</a>
 </main>
+<script>
+  // Stops this device getting notifications for the account that just logged out
+  navigator.serviceWorker?.getRegistration()
+    .then(registration => registration?.pushManager?.getSubscription())
+    .then(subscription => subscription?.unsubscribe())
+    .catch(console.error);
+</script>

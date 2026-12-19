@@ -16,10 +16,12 @@ const fs = require('fs');
 const Tasks = require('./tasks');
 const Events = require('./events');
 const Reminders = require('./reminders');
+const { Notifications } = require('./notifications');
 const addTaskRoutes = require('./routes/tasks');
 const addCalendarRoutes = require('./routes/calendar');
 const addRoundupRoutes = require('./routes/roundup');
 const addReminderRoutes = require('./routes/reminders');
+const addNotificationRoutes = require('./routes/notifications');
 
 // *****************************************************
 // <!-- Section 2 : Connect to DB -->
@@ -62,6 +64,7 @@ const db = pgp(dbConfig);
 const tasks = new Tasks(db);
 const events = new Events(db);
 const reminders = new Reminders(db);
+const notifications = new Notifications(db, process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
 
 // test your database
 db.connect()
@@ -267,7 +270,8 @@ app.use(auth);
 addTaskRoutes(app, { tasks, reminders });
 addCalendarRoutes(app, { tasks, events });
 addRoundupRoutes(app, { db, tasks });
-addReminderRoutes(app, { reminders });
+addReminderRoutes(app, { reminders, notifications });
+addNotificationRoutes(app, { notifications });
 
 app.get('/settings', async (req, res) => {
   try {

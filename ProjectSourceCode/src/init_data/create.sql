@@ -38,6 +38,15 @@ CREATE TABLE events (
     repeats VARCHAR(10) NOT NULL DEFAULT 'never' CHECK (repeats IN ('never', 'weekly', 'monthly'))
 );
 
+-- Devices that turned on push notifications
+DROP TABLE IF EXISTS push_subscriptions;
+CREATE TABLE push_subscriptions (
+    endpoint TEXT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL REFERENCES users(username) ON DELETE CASCADE,
+    p256dh TEXT NOT NULL,
+    auth TEXT NOT NULL
+);
+
 -- One waiting reminder per task, gone once it's dismissed
 DROP TABLE IF EXISTS reminders;
 CREATE TABLE reminders (

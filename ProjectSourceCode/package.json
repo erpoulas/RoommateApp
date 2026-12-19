@@ -10,7 +10,8 @@
         "express-session": "1.17.3",
         "handlebars": "^4.7.8",
         "pg-promise": "^10.11.1",
-        "script": "^0.1.4"
+        "script": "^0.1.4",
+        "web-push": "^3.6.7"
     },
     "devDependencies": {
         "chai": "^4.2.0",

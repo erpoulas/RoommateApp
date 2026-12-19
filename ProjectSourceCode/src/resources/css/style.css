@@ -259,6 +259,11 @@ a.circle { color: var(--ink); font-weight: 700; text-decoration: none; }
 .member-list li { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
 .member-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 
+/* Notifications */
+#notifications { margin-top: 28px; }
+.panel-buttons { display: flex; gap: 8px; margin-top: 12px; }
+.panel .button-outline { border-color: var(--navy); color: var(--navy); }
+
 /* Reminders */
 .reminder {
   display: flex;

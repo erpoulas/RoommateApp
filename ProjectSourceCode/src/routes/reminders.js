@@ -3,17 +3,23 @@
 const { dueText, todayFor } = require('../dates');
 const inHousehold = require('./in-household');
 
-function addReminderRoutes(app, { reminders }) {
+function addReminderRoutes(app, { reminders, notifications }) {
   app.get('/remind', inHousehold(async (req, res) => {
     const today = todayFor(req);
     const tasks = await reminders.tasksToRemindAbout(req.session.groupId, req.session.user, today);
     res.render('pages/remind', {
+      pushKey: notifications.publicKey,
       tasks: tasks.map(task => ({ ...task, due: dueText(task.due, today) }))
     });
   }));
 
   app.post('/remind/:taskId(\\d{1,9})', inHousehold(async (req, res) => {
-    await reminders.send(req.params.taskId, req.session.groupId, req.session.user);
+    const task = await reminders.send(req.params.taskId, req.session.groupId, req.session.user);
+    if (task) {
+      // Sent in the background, so a slow push service doesn't hold up the page
+      notifications.send(task.assigned_user, `${req.session.user} reminded you`, task.task_name)
+        .catch(err => console.error('Could not send notifications:', err.message));
+    }
     res.redirect('/remind');
   }));
 
