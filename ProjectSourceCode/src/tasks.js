@@ -1,5 +1,7 @@
 // Reads and changes tasks in the database.
 
+const { availableOn, nextDueDate } = require('./dates');
+
 class Tasks {
   constructor(db) {
     this.db = db;
@@ -8,7 +10,7 @@ class Tasks {
   // Every task that still has to be done
   open(groupId) {
     return this.db.any(
-      `SELECT *, to_char(due_date, 'YYYY-MM-DD') AS due
+      `SELECT *, to_char(due_date, 'YYYY-MM-DD') AS due, to_char(available_on, 'YYYY-MM-DD') AS available
          FROM tasks
         WHERE group_id = $1 AND completed = FALSE
         ORDER BY due_date, id`,
@@ -36,20 +38,28 @@ class Tasks {
     return tasks.length;
   }
 
-  // Ticks off a task and gives its roommate 100 karma.
+  // Ticks off a task, gives its roommate 100 karma and lines up the next one.
   // Returns the finished task, or null if it can't be ticked off.
-  complete(taskId, groupId) {
-    // A transaction: either both steps happen or neither does
+  complete(taskId, groupId, today) {
+    // A transaction: either all three steps happen or none of them do
     return this.db.tx(async t => {
       const task = await t.oneOrNone(
-        `UPDATE tasks SET completed = TRUE
+        `UPDATE tasks SET completed = TRUE, completed_at = NOW()
           WHERE id = $1 AND group_id = $2 AND completed = FALSE AND assigned_user IS NOT NULL
-          RETURNING assigned_user`,
-        [taskId, groupId]
+            AND (available_on IS NULL OR available_on <= $3)
+          RETURNING task_name, assigned_user, frequency, to_char(due_date, 'YYYY-MM-DD') AS due`,
+        [taskId, groupId, today]
       );
       if (!task) return null;
 
       await t.none(`UPDATE users SET high_score = high_score + 100 WHERE username = $1`, [task.assigned_user]);
+
+      const nextDue = nextDueDate(task.frequency, task.due, today);
+      await t.none(
+        `INSERT INTO tasks (task_name, group_id, assigned_user, frequency, due_date, available_on)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [task.task_name, groupId, task.assigned_user, task.frequency, nextDue, availableOn(task.frequency, nextDue)]
+      );
       return task;
     });
   }

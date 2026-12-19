@@ -14,4 +14,14 @@ describe('Dates', () => {
       expect(dates.isDay(text)).to.equal(false);
     }
   });
+  it('works out when a task is due again', () => {
+    const { nextDueDate } = dates;
+    expect(nextDueDate('daily', '2026-12-19', '2026-12-19')).to.equal('2026-12-20');
+    expect(nextDueDate('daily', '2026-12-10', '2026-12-19')).to.equal('2026-12-20');
+    expect(nextDueDate('weekly', '2026-12-20', '2026-12-16')).to.equal('2026-12-27');
+    expect(nextDueDate('weekly', '2026-11-29', '2026-12-16')).to.equal('2026-12-20');
+    expect(nextDueDate('monthly', '2026-12-31', '2026-12-16')).to.equal('2027-01-31');
+    expect(nextDueDate('monthly', '2027-01-31', '2027-01-31')).to.equal('2027-02-28');
+    expect(nextDueDate('monthly', '2027-02-28', '2027-02-28')).to.equal('2027-03-31');
+  });
 });

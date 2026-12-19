@@ -4,7 +4,7 @@
     <span class="task-name">{{task_name}}</span>
     <small>{{#if assigned_user}}{{assigned_user}}{{else}}{{frequency}}{{/if}} · {{due}}</small>
   </span>
-  {{#if assigned_user}}
+  {{#if (canFinish this)}}
     <input type="checkbox" onclick="completeTask({{id}})" aria-label="Mark {{task_name}} as done">
   {{/if}}
 </li>

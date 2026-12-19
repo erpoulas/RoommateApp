@@ -1,6 +1,6 @@
 // The task list
 
-const { defaultDueDate, dueText, isDay, todayFor } = require('../dates');
+const { defaultDueDate, dueText, isDay, shortDate, todayFor } = require('../dates');
 const inHousehold = require('./in-household');
 
 const FREQUENCIES = ['daily', 'weekly', 'monthly'];
@@ -10,7 +10,10 @@ function addTaskRoutes(app, { tasks }) {
     const today = todayFor(req);
     const open = await tasks.open(req.session.groupId);
 
-    const current = open.map(task => ({ ...task, due: dueText(task.due, today) }));
+    // A repeat waits under "Coming up again" until its own day, week or month
+    const isLater = task => task.available > today;
+    const current = open.filter(task => !isLater(task)).map(task => ({ ...task, due: dueText(task.due, today) }));
+    const comingUp = open.filter(isLater).map(task => ({ ...task, due: `back on ${shortDate(task.available)}`, isLater: true }));
 
     res.render('pages/tasks', {
       unassigned: current.filter(task => !task.assigned_user),
@@ -18,6 +21,7 @@ function addTaskRoutes(app, { tasks }) {
         frequency,
         tasks: current.filter(task => task.assigned_user && task.frequency === frequency)
       })),
+      comingUp,
       pageClass: 'homepage'
     });
   }));
@@ -43,7 +47,7 @@ function addTaskRoutes(app, { tasks }) {
   }));
 
   app.post('/complete-task/:taskId(\\d{1,9})', inHousehold(async (req, res) => {
-    const task = await tasks.complete(req.params.taskId, req.session.groupId);
+    const task = await tasks.complete(req.params.taskId, req.session.groupId, todayFor(req));
     if (!task) return res.status(404).send("This task can't be ticked off.");
     res.status(200).send(`Task completed by ${task.assigned_user}. Score increased.`);
   }));

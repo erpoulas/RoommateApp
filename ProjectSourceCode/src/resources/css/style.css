@@ -210,6 +210,8 @@ a.circle { color: var(--ink); font-weight: 700; text-decoration: none; }
 .add-task-form[hidden] { display: none; }
 .empty { opacity: 0.75; }
 
+.coming-up .task-item { opacity: 0.75; }
+
 /* Leaderboard */
 .leaderboard-table {
   width: 100%;

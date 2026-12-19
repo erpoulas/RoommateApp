@@ -41,10 +41,30 @@ const todayFor = req => new Date().toLocaleDateString('en-CA', { timeZone: timeZ
 const defaultDueDate = (frequency, today) =>
   ({ daily: today, weekly: addDays(startOfWeek(today), 6), monthly: endOfMonth(today) })[frequency];
 
+// Same day next month, or that month's last day if it's shorter. Month ends stay month ends.
+function nextMonth(day) {
+  const lastDay = endOfMonth(`${addMonths(day.slice(0, 7), 1)}-01`);
+  const sameDay = lastDay.slice(0, 8) + day.slice(8);
+  return day === endOfMonth(day) || sameDay > lastDay ? lastDay : sameDay;
+}
+
+// The first repeat of a task that falls after "today", so a late task skips the days it missed
+function nextDueDate(frequency, due, today) {
+  if (frequency === 'daily') return addDays(due > today ? due : today, 1);
+  do {
+    due = frequency === 'weekly' ? addDays(due, 7) : nextMonth(due);
+  } while (due <= today);
+  return due;
+}
+
+// A repeat can be done from the start of its own day, week or month
+const availableOn = (frequency, due) =>
+  ({ daily: due, weekly: startOfWeek(due), monthly: `${due.slice(0, 7)}-01` })[frequency];
+
 // "due today", "due Dec 24" or "overdue since Dec 18"
 function dueText(day, today) {
   if (day === today) return 'due today';
   return day < today ? `overdue since ${shortDate(day)}` : `due ${shortDate(day)}`;
 }
 
-module.exports = { addDays, addMonths, defaultDueDate, dueText, endOfMonth, format, isDay, shortDate, startOfWeek, timeZoneOf, todayFor };
+module.exports = { addDays, addMonths, availableOn, defaultDueDate, dueText, endOfMonth, format, isDay, nextDueDate, shortDate, startOfWeek, timeZoneOf, todayFor };

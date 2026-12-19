@@ -30,6 +30,15 @@
       </ul>
     </section>
   {{/each}}
+
+  {{#if comingUp}}
+    <section class="task-section coming-up">
+      <h2>Coming up again</h2>
+      <ul class="task-list">
+        {{#each comingUp}}{{> task}}{{/each}}
+      </ul>
+    </section>
+  {{/if}}
 </main>
 
 <script>

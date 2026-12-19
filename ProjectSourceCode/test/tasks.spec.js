@@ -37,4 +37,13 @@ describe('Tasks', () => {
     await addTask();
     expect((await ann.get('/tasks')).text).to.include('due today');
   });
+  it('come back after they are done, but not right away', async () => {
+    await addTask();
+    const [id] = taskIds(await ann.get('/tasks'));
+    await ann.post(`/complete-task/${id}`);
+
+    const page = await ann.get('/tasks');
+    expect(page.text).to.include('Coming up again').and.to.include('Mop').and.to.include('back on');
+    expect(taskIds(page)).to.have.lengthOf(0);
+  });
 });

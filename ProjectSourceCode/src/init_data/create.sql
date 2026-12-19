@@ -21,5 +21,7 @@ CREATE TABLE tasks (
     assigned_user VARCHAR(50) REFERENCES users(username) ON DELETE SET NULL,
     completed BOOLEAN DEFAULT FALSE,
     frequency VARCHAR(20) NOT NULL DEFAULT 'daily',
-    due_date DATE NOT NULL DEFAULT CURRENT_DATE
+    due_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    completed_at TIMESTAMPTZ DEFAULT NULL,
+    available_on DATE DEFAULT NULL -- a repeat can't be ticked off before this day
 );
