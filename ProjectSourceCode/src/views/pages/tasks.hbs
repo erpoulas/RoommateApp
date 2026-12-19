@@ -1,105 +1,35 @@
-{{>nav}}
-<div class="tasks-page">
-  <!-- Header -->
-  {{!-- <div class="tasks-header">
-    <h1><span class="add-task-icon" onclick="toggleTaskForm()">+</span> ADD TASKS</h1>
-    
-  </div> --}}
-  <div class="tasks-header">
-    <h1>GROUP TASKS</h1>
+{{> nav}}
+<main class="page">
+  <div class="page-header">
+    <h1>Group tasks</h1>
+    {{#if unassigned}}<button class="button button-small" onclick="randomizeTasks()">Randomize</button>{{/if}}
   </div>
 
-  <button class="randomize-button" onclick="randomizeTasks()">RANDOMIZE</button>
+  {{#if unassigned}}
+    <section class="task-section">
+      <h2>Up for grabs</h2>
+      <ul class="task-list">
+        {{#each unassigned}}{{> task}}{{/each}}
+      </ul>
+    </section>
+  {{/if}}
 
-  {{!-- <!-- Add Task Form (Initially Hidden) -->
-  <div id="taskForm" class="add-task-form hidden">
-    <input type="text" id="taskNameInput" placeholder="Enter a task">
-    <button onclick="addTask()">Add Task</button>
-  </div> --}}
-
-  <!-- "Up for Grabs" (Unassigned Tasks) -->
-  <div class="task-section">
-    <h2>UP FOR GRABS</h2>
-    <div class="task-list">
-      {{#each tasks}}
-        {{#unless assigned_user}} <!-- Only show unassigned tasks -->
-          <div class="task-item">
-            <span class="user-icon">A</span>
-            <span class="task-name">{{task_name}}</span>
-            <input type="checkbox" disabled> <!-- Checkbox but disabled -->
-          </div>
-        {{/unless}}
-      {{/each}}
-    </div>
-  </div>
-
-  <!-- Daily Tasks -->
-  <div class="task-section">
-    <h2>DAILY <span class="add-task" onclick="toggleTaskForm('daily')">+</span></h2>
-    
-    <!-- Task Form (Initially Hidden) -->
-    <div id="taskForm-daily" class="add-task-form hidden">
-      <input type="text" id="taskName-daily" placeholder="Enter a daily task">
-      <button onclick="addTask('daily')">Add Task</button>
-    </div>
-    
-    <div class="task-list">
-      {{#each tasks}}
-        {{#if (eq frequency 'daily')}}
-          <div class="task-item">
-            <span class="user-icon">{{assigned_user.[0]}}</span>
-            <span class="task-name">{{task_name}}</span>
-            <input type="checkbox" onclick="completeTask({{id}})" {{#if completed}}checked disabled{{/if}} {{#unless assigned_user}}disabled{{/unless}}>
-          </div>
-        {{/if}}
-      {{/each}}
-    </div>
-  </div>
-
-  <!-- Weekly Tasks -->
-  <div class="task-section">
-    <h2>WEEKLY <span class="add-task" onclick="toggleTaskForm('weekly')">+</span></h2>
-    
-    <div id="taskForm-weekly" class="add-task-form hidden">
-      <input type="text" id="taskName-weekly" placeholder="Enter a weekly task">
-      <button onclick="addTask('weekly')">Add Task</button>
-    </div>
-
-    <div class="task-list">
-      {{#each tasks}}
-        {{#if (eq frequency 'weekly')}}
-          <div class="task-item">
-            <span class="user-icon">{{assigned_user.[0]}}</span>
-            <span class="task-name">{{task_name}}</span>
-            <input type="checkbox" onclick="completeTask({{id}})" {{#if completed}}checked disabled{{/if}} {{#unless assigned_user}}disabled{{/unless}}>
-          </div>
-        {{/if}}
-      {{/each}}
-    </div>
-  </div>
-
-  <!-- Monthly Tasks -->
-  <div class="task-section">
-    <h2>MONTHLY <span class="add-task" onclick="toggleTaskForm('monthly')">+</span></h2>
-    
-    <div id="taskForm-monthly" class="add-task-form hidden">
-      <input type="text" id="taskName-monthly" placeholder="Enter a monthly task">
-      <button onclick="addTask('monthly')">Add Task</button>
-    </div>
-
-    <div class="task-list">
-      {{#each tasks}}
-        {{#if (eq frequency 'monthly')}}
-          <div class="task-item">
-            <span class="user-icon">{{assigned_user.[0]}}</span>
-            <span class="task-name">{{task_name}}</span>
-            <input type="checkbox" onclick="completeTask({{id}})" {{#if completed}}checked disabled{{/if}} {{#unless assigned_user}}disabled{{/unless}}>
-          </div>
-        {{/if}}
-      {{/each}}
-    </div>
-  </div>
-</div>
+  {{#each sections}}
+    <section class="task-section">
+      <div class="section-header">
+        <h2>{{frequency}}</h2>
+        <button class="add-task" onclick="toggleTaskForm('{{frequency}}')" aria-label="Add a {{frequency}} task">+</button>
+      </div>
+      <form id="taskForm-{{frequency}}" class="add-task-form" onsubmit="event.preventDefault(); addTask('{{frequency}}')" hidden>
+        <input type="text" id="taskName-{{frequency}}" placeholder="New {{frequency}} task" aria-label="New {{frequency}} task">
+        <button class="button button-small">Add</button>
+      </form>
+      <ul class="task-list">
+        {{#each tasks}}{{> task}}{{else}}<li class="empty">Nothing left to do here.</li>{{/each}}
+      </ul>
+    </section>
+  {{/each}}
+</main>
 
 <script>
   function addTask(frequency) {
@@ -136,23 +66,11 @@
       .then(() => location.reload());
   }
 
-  function toggleTaskForm(type) {
-    console.log("toggleTaskForm() function was called!");
-
-    const form = document.getElementById(`taskForm-${type}`);
-
-    if (!form) {
-        console.error("ERROR: Element with ID 'taskForm' not found!");
-        return;
-    }
-
-    console.log("Toggling visibility...");
-    form.classList.toggle("hidden");
+  function toggleTaskForm(frequency) {
+    const form = document.getElementById(`taskForm-${frequency}`);
+    form.hidden = !form.hidden;
+    if (!form.hidden) form.querySelector('input').focus();
   }
-
-  document.addEventListener("DOMContentLoaded", function() {
-    console.log("JavaScript is loaded!");
-  });
 
   function completeTask(taskId) {
       fetch(`/complete-task/${taskId}`, { method: 'POST' })

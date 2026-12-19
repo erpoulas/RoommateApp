@@ -10,7 +10,11 @@ function addTaskRoutes(app, { tasks }) {
 
 
     res.render('pages/tasks', {
-      tasks: open,
+      unassigned: open.filter(task => !task.assigned_user),
+      sections: FREQUENCIES.map(frequency => ({
+        frequency,
+        tasks: open.filter(task => task.assigned_user && task.frequency === frequency)
+      })),
       pageClass: 'homepage'
     });
   }));

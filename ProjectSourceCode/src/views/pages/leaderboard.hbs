@@ -1,37 +1,19 @@
-{{!-- <table>
+{{> nav}}
+<main class="page">
+  <h1>Leaderboard</h1>
+  {{> message}}
+  <table class="leaderboard-table">
     <thead>
-        <tr>
-            <th>Username</th>
-            <th>Karma</th>
-        </tr>
+      <tr><th>Rank</th><th>Roommate</th><th>Karma</th></tr>
     </thead>
     <tbody>
-        {{#each users}}
+      {{#each users}}
         <tr>
-            <td>{{username}} </td>
-            <td>{{high_score}}</td>
-            {{/each}}
+          <td>{{rank @index}}</td>
+          <td>{{username}}</td>
+          <td>{{high_score}}</td>
+        </tr>
+      {{/each}}
     </tbody>
-</table> --}}
-{{>nav}}
-<div class="leaderboard-page">
-    <h2 class="leaderboard-title">Leaderboard</h2>
-    <table class="leaderboard-table">
-        <thead>
-            <tr>
-                <th>Rank</th>
-                <th>Username</th>
-                <th>Karma</th>
-            </tr>
-        </thead>
-        <tbody>
-            {{#each users}}
-            <tr>
-                <td class="rank">{{rank @index}}</td>
-                <td>{{username}}</td>
-                <td>{{high_score}}</td>
-            </tr>
-            {{/each}}
-        </tbody>
-    </table>
-</div>
+  </table>
+</main>

@@ -1,16 +1,10 @@
-{{>nav}}
-<div class="group-page">
-  <!-- Navigation Buttons -->
-    <div class="left-column">
-      <button class="group-btn task-list" onclick="window.location.href='/tasks'">Task List</button>
-      <button class="group-btn leaderboard" onclick="window.location.href='/leaderboard'">Leaderboard</button>
-    </div>
-    
-    <div class="right-column">
-      <button class="group-btn group-calendar" >Group Calendar</button>
-      <button class="group-btn weekly-roundup" >Weekly Roundup</button>
-    </div>
-    <div class="remind-container">
-      <button class="group-btn remind">Remind</button>
-    </div>
-</div>
+{{> nav}}
+<main class="page home">
+  <h1>Hi, {{username}}!</h1>
+  <p>You have <strong>{{high_score}} karma</strong>. Finish a task to earn 100 more.</p>
+  <div class="circles">
+    <a href="/tasks" class="circle circle-tasks">Task list</a>
+    <a href="/leaderboard" class="circle circle-leaderboard">Leader&shy;board</a>
+    <a href="/settings" class="circle circle-household">Household</a>
+  </div>
+</main>

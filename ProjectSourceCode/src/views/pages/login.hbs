@@ -1,23 +1,12 @@
-<form method="post" action="/login" class="login-form">
-  <h1 class="login-title">Login</h1>
-
-  <!-- Username Input -->
-  <div class="input-group">
-    <label for="username" class="input-label">Username</label>
-    <input type="text" id="username" name="username" class="input-field" placeholder="Enter your username">
-  </div>
-
-  <!-- Password Input -->
-  <div class="input-group">
-    <label for="password" class="input-label">Password</label>
-    <input type="password" id="password" name="password" class="input-field" placeholder="Enter your password">
-  </div>
-
-  <!-- Register Link -->
-  <div id="registeracc" class="form-text">
-    Don't have an account? <a href="/register" class="register-link">Register</a>
-  </div>
-
-  <!-- Login Button -->
-  <button type="submit" class="login-button">Login</button>
-</form>
+<main class="centered-page">
+  <h1>Login</h1>
+  {{> message}}
+  <form method="post" action="/login" class="stacked-form">
+    <label for="username">Username</label>
+    <input type="text" id="username" name="username" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" autocomplete="current-password" required>
+    <button type="submit" class="button">Login</button>
+  </form>
+  <p>Don't have an account? <a href="/register" class="text-link">Register</a></p>
+</main>

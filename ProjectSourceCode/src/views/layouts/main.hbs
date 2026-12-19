@@ -1,12 +1,7 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
 {{> header}}
-<body class="h-100 d-flex flex-column {{pageClass}}">
-  
-  {{> message}}  <!-- Shows success/error messages -->
-
-  <main class="flex-grow-1">
-    {{{body}}} <!-- Page-specific content -->
-  </main>
-
-  {{> footer}}
-
+<body class="{{pageClass}}">
+  {{{body}}} <!-- Page-specific content -->
 </body>
+</html>

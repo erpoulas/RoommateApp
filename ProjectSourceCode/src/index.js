@@ -30,7 +30,8 @@ const hbs = handlebars.create({
   partialsDir: __dirname + '/views/partials',
   helpers: {
       eq: (a, b) => a === b, // Custom helper to check if values are equal
-      rank: index => index + 1 // Lists count from 0, ranks from 1
+      rank: index => index + 1, // Lists count from 0, ranks from 1
+      initial: username => username.charAt(0).toUpperCase()
   }
 });
 /*
@@ -49,6 +50,8 @@ const dbConfig = {
 };
 
 const db = pgp(dbConfig);
+
+// Each of these looks after one part of the database
 const tasks = new Tasks(db);
 
 // test your database
@@ -137,7 +140,7 @@ app.post('/login', async (req, res) => {
     const match = await bcrypt.compare(req.body.password, user.password);
     console.log(match)
     if(match !== true){
-      res.status(400).render('pages/login' , {message: "Wrong Password or Username", pageClass: 'blank-page' });
+      res.status(400).render('pages/login' , {message: "Wrong Password or Username", error: true, pageClass: 'blank-page' });
       return;
     }
     req.session.user = req.body.username;
@@ -151,7 +154,7 @@ app.post('/login', async (req, res) => {
     res.redirect('/home');
   })
     .catch(err => {
-      res.status(500).render('pages/register',{message: "Something Went Wrong", pageClass: 'blank-page'});
+      res.status(500).render('pages/register',{message: "Something Went Wrong", error: true, pageClass: 'blank-page'});
       // irregular errors like overflows
     });
 
@@ -195,12 +198,12 @@ app.post('/register', async (req, res) => {
     // if query execution fails
     // send error message
     .catch(err => {
-      res.status(400).render('pages/register',{message: "Username already taken, try again", pageClass: 'blank-page' });
+      res.status(400).render('pages/register',{message: "Username already taken, try again", error: true, pageClass: 'blank-page' });
     });
   }
   else{
     console.log('uh oh spaghettio');
-    res.status(400).render('pages/register',{message: "Something Went Wrong", pageClass: 'blank-page' });
+    res.status(400).render('pages/register',{message: "Something Went Wrong", error: true, pageClass: 'blank-page' });
   }
 });
 
@@ -226,7 +229,7 @@ app.post('/join-group', async (req, res) => {
   const group = await db.oneOrNone(`SELECT id FROM groups WHERE group_code = $1`, [groupCode]);
 
   if (!group) {
-      return res.status(400).render('pages/group-selection', { message: "Invalid group code" });
+      return res.status(400).render('pages/group-selection', { message: "Invalid group code", error: true, username: req.session.user, pageClass: 'blank-page' });
   }
 
   // Update user to join this group
@@ -251,7 +254,6 @@ const auth = (req, res, next) => {
     next();
 };
 app.use(auth);
-
 
 addTaskRoutes(app, { tasks });
 
@@ -331,6 +333,7 @@ app.get('/leaderboard', function (req, res) {
       .then(data => {
         res.status(200).render('pages/leaderboard', {
           users: data,
+          username: req.session.user,
           pageClass: 'homepage'
         });
       })

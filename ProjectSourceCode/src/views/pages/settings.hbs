@@ -1,37 +1,22 @@
-{{>nav}}
-<div class="settings-page">
-    <div class="settings-elements">
-        <h2 class="settings-title">Your Household</h2>
-
-        <!-- Group Info -->
-        <div class="group-info">
-            <p><strong>Group Name:</strong> {{group_name}}</p>
-            <p><strong>Group Code, Share this to add new members to the household:</strong> {{group_code}}</p>  <!-- Updated to show Group Code -->
-        </div>
-
-        <!-- Group Members & Completed Tasks -->
-        <div class="group-members">
-            <h3>Group Members & Completed Tasks</h3>
-            <ul>
-                {{#each group_members}}
-                <li>
-                    <span class="member-name">{{this.username}}</span> 
-                    <span class="completed-tasks">{{this.completed_tasks}} tasks completed</span>
-                </li>
-                {{/each}}
-            </ul>
-        </div>
-
-        <!-- Your Completed Tasks -->
-        <div class="your-tasks">
-            <h3>Your Completed Tasks</h3>
-            <p><strong>{{your_username}}</strong>: {{your_completed_tasks}} tasks completed</p>
-        </div>
-
-        <!-- Logout Button -->
-        <div class="logout-container">
-            <a href="/logout" class="logout-button">Logout</a>
-        </div>
-
-    </div>
-</div>
+{{> nav}}
+<main class="page">
+  <h1>{{group_name}}</h1>
+  {{> message}}
+  <section class="panel">
+    <h2>Invite a roommate</h2>
+    <p>Share this code so they can join: <strong class="group-code">{{group_code}}</strong></p>
+  </section>
+  <section class="panel">
+    <h2>Tasks completed</h2>
+    <ul class="member-list">
+      {{#each group_members}}
+        <li>
+          <span class="user-icon" aria-hidden="true">{{initial username}}</span>
+          <span class="member-name">{{username}}</span>
+          <strong>{{completed_tasks}}</strong>
+        </li>
+      {{/each}}
+    </ul>
+  </section>
+  <a href="/logout" class="button button-outline">Log out</a>
+</main>
