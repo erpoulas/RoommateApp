@@ -29,6 +29,17 @@ class Tasks {
     );
   }
 
+  // Tasks ticked off between two days, in the visitor's time zone
+  finishedBetween(groupId, firstDay, lastDay, timeZone) {
+    return this.db.any(
+      `SELECT task_name, assigned_user FROM tasks
+        WHERE group_id = $1 AND completed = TRUE
+          AND (completed_at AT TIME ZONE $4)::date BETWEEN $2 AND $3
+        ORDER BY completed_at DESC`,
+      [groupId, firstDay, lastDay, timeZone]
+    );
+  }
+
   add({ groupId, name, frequency, dueDate }) {
     return this.db.none(
       `INSERT INTO tasks (task_name, group_id, frequency, due_date) VALUES ($1, $2, $3, $4)`,

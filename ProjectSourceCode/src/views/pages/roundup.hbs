@@ -1,0 +1,41 @@
+{{> nav}}
+<main class="page">
+  <div class="page-header">
+    <h1>{{title}}</h1>
+    <div class="period-links">
+      {{#if older}}<a href="/roundup?ago={{older}}" class="button button-small button-outline" aria-label="Previous week">←</a>{{/if}}
+      {{#if newer}}<a href="/roundup?ago={{newer}}" class="button button-small button-outline" aria-label="Next week">→</a>{{/if}}
+    </div>
+  </div>
+  <p class="roundup-total">{{range}} · <strong>{{doneCount}} {{#if oneDone}}task{{else}}tasks{{/if}} done</strong></p>
+
+  <section class="panel">
+    <h2>Who did what</h2>
+    <ul class="member-list">
+      {{#each people}}
+        <li>
+          <span class="user-icon" aria-hidden="true">{{initial username}}</span>
+          <span class="member-name">
+            {{username}}
+            <small>{{#each tasks}}{{#unless @first}}, {{/unless}}{{task_name}}{{else}}Nothing finished{{/each}}</small>
+          </span>
+          <strong>{{tasks.length}}</strong>
+        </li>
+      {{/each}}
+    </ul>
+  </section>
+
+  {{#if isCurrent}}
+    <section class="panel">
+      <h2>Still to do this week</h2>
+      <ul class="member-list">
+        {{#each remaining}}
+          <li><span class="member-name">{{task_name}}
+            <small>{{#if assigned_user}}{{assigned_user}}{{else}}Up for grabs{{/if}} · {{due}}</small></span></li>
+        {{else}}
+          <li>All done!</li>
+        {{/each}}
+      </ul>
+    </section>
+  {{/if}}
+</main>

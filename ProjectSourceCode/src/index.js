@@ -17,6 +17,7 @@ const Tasks = require('./tasks');
 const Events = require('./events');
 const addTaskRoutes = require('./routes/tasks');
 const addCalendarRoutes = require('./routes/calendar');
+const addRoundupRoutes = require('./routes/roundup');
 
 // *****************************************************
 // <!-- Section 2 : Connect to DB -->
@@ -262,6 +263,7 @@ app.use(auth);
 
 addTaskRoutes(app, { tasks });
 addCalendarRoutes(app, { tasks, events });
+addRoundupRoutes(app, { db, tasks });
 
 app.get('/settings', async (req, res) => {
   try {

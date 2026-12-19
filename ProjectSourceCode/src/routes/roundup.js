@@ -1,0 +1,36 @@
+// The weekly roundup: what got done, who did it and what's left
+
+const { addDays, dueText, shortDate, startOfWeek, timeZoneOf, todayFor } = require('../dates');
+const inHousehold = require('./in-household');
+
+function addRoundupRoutes(app, { db, tasks }) {
+  app.get('/roundup', inHousehold(async (req, res) => {
+    const { groupId } = req.session;
+    const today = todayFor(req);
+    // ?ago=1 is last week, up to a year back
+    const ago = /^\d{1,2}$/.test(req.query.ago) ? Math.min(Number(req.query.ago), 52) : 0;
+    const monday = addDays(startOfWeek(today), -7 * ago);
+    const sunday = addDays(monday, 6);
+
+    const done = await tasks.finishedBetween(groupId, monday, sunday, timeZoneOf(req));
+    const members = await db.any(`SELECT username FROM users WHERE group_id = $1 ORDER BY username`, [groupId]);
+    const open = await tasks.open(groupId);
+    const isLeftThisWeek = task => task.due <= sunday && !(task.available > today);
+
+    res.render('pages/roundup', {
+      title: ago === 0 ? 'This week' : ago === 1 ? 'Last week' : `${ago} weeks ago`,
+      range: `${shortDate(monday)} – ${shortDate(sunday)}`,
+      older: ago < 52 ? ago + 1 : null,
+      newer: ago > 0 ? String(ago - 1) : null,
+      isCurrent: ago === 0,
+      doneCount: done.length,
+      oneDone: done.length === 1,
+      people: members
+        .map(({ username }) => ({ username, tasks: done.filter(task => task.assigned_user === username) }))
+        .sort((a, b) => b.tasks.length - a.tasks.length),
+      remaining: open.filter(isLeftThisWeek).map(task => ({ ...task, due: dueText(task.due, today) }))
+    });
+  }));
+}
+
+module.exports = addRoundupRoutes;

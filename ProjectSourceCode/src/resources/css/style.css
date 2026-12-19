@@ -152,6 +152,7 @@ a.circle { color: var(--ink); font-weight: 700; text-decoration: none; }
 .circle-tasks { border-color: var(--cyan); }
 .circle-leaderboard { border-color: var(--yellow); }
 .circle-calendar { border-color: var(--purple); }
+.circle-roundup { border-color: #53C688; }
 .circle-household { border-color: var(--paper); }
 
 /* Tasks */
@@ -308,6 +309,10 @@ a.circle { color: var(--ink); font-weight: 700; text-decoration: none; }
 .calendar-form label[hidden] { display: none; }
 .day .done { background: #E2E8F0; }
 .day .done span { text-decoration: line-through; }
+
+/* Weekly roundup */
+.roundup-total { margin: 4px 0 20px; }
+.member-list small { display: block; color: #55637A; }
 
 @media (hover: hover) {
   .button:hover { background: var(--lime-dark); color: var(--ink); }
