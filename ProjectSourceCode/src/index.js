@@ -7,9 +7,10 @@ const app = express();
 const handlebars = require('express-handlebars');
 const Handlebars = require('handlebars');
 const path = require('path');
-const pgp = require('pg-promise')(); // To connect to the Postgres DB from the node server
+const db = require('./database');
 const bodyParser = require('body-parser');
 const session = require('express-session'); // To set the session object. To store or access session data, use the `req.session`, which is (generally) serialized as JSON by the store.
+const SessionStore = require('connect-pg-simple')(session); // Keeps sessions in the database
 const bcrypt = require('bcryptjs'); //  To hash passwords
 const axios = require('axios'); // To make HTTP requests from our server. We'll learn more about it in Part C.
 const fs = require('fs');
@@ -23,6 +24,7 @@ const Reminders = require('./reminders');
 const { Hearts } = require('./hearts');
 const { Rewards } = require('./rewards');
 const { Notifications } = require('./notifications');
+const safely = require('./routes/safely');
 const addAccountRoutes = require('./routes/account');
 const addTaskRoutes = require('./routes/tasks');
 const addCalendarRoutes = require('./routes/calendar');
@@ -57,17 +59,6 @@ hbs.handlebars.keyboardTyping('range', (start, end) => {
 });
 */
 
-// database configuration
-const dbConfig = {
-  host: process.env.POSTGRES_HOST, // the database server
-  port: process.env.POSTGRES_PORT, // the database port
-  database: process.env.POSTGRES_DB, // the database name
-  user: process.env.POSTGRES_USER, // the user account to connect with
-  password: process.env.POSTGRES_PASSWORD, // the password of the user account
-};
-
-const db = pgp(dbConfig);
-
 // Each of these looks after one part of the database
 const accounts = new Accounts(db);
 const tasks = new Tasks(db);
@@ -101,12 +92,23 @@ app.use(bodyParser.json()); // specify the usage of JSON for parsing request bod
 app.use(express.static(__dirname+'/resources'));
 // path join is taking you to rpository 
 
+// Online, the host handles https and passes requests on. This lets the app know they were secure.
+app.set('trust proxy', 1);
+
+// Only the portfolio site may show the app inside its own page
+app.use((req, res, next) => {
+  res.set('Content-Security-Policy', "frame-ancestors 'self' https://erpoulas.com");
+  next();
+});
+
 // initialize session variables
 app.use(
   session({
     secret: process.env.SESSION_SECRET,
     saveUninitialized: false,
     resave: false,
+    store: new SessionStore({ pgPromise: db, tableName: 'session' }),
+    cookie: { secure: 'auto', sameSite: 'lax' }, // other sites can't send requests as you
   })
 );
 
@@ -116,6 +118,14 @@ app.use(
   })
 );
 
+
+// Sends people who aren't logged in to the login page
+const auth = (req, res, next) => {
+    if (!req.session.user) {
+      return res.redirect('/login');
+    }
+    next();
+};
 
 // Lets every page show the demo banner
 app.use((req, res, next) => {
@@ -141,6 +151,12 @@ app.post('/demo', async (req, res) => {
     const demo = await createDemo(db, todayFor(req));
     req.session.user = demo.username;
     req.session.groupId = demo.groupId;
+    // Browsers block cookies inside another site's page unless they're marked like this.
+    // Only demos get it, so real accounts stay protected.
+    if (req.secure && req.get('Sec-Fetch-Dest') === 'iframe') {
+      req.session.cookie.sameSite = 'none';
+      req.session.cookie.partitioned = true;
+    }
     res.redirect('/tasks');
   } catch (err) {
     console.error('Could not start a demo:', err);
@@ -169,7 +185,7 @@ app.get('/login', (req, res) => {
 });
 
 
-app.get('/group-selection', (req, res) => {
+app.get('/group-selection', auth, (req, res) => {
   res.status(200).render('pages/group-selection', { username: req.session.user, pageClass: 'blank-page' });
 });
 
@@ -228,7 +244,7 @@ app.get('/logout', (req,res) => {
   });
 });
 
-app.post('/register', async (req, res) => {
+app.post('/register', safely(async (req, res) => {
     //hash the password using bcrypt library
     
     // register creates a new user in the user database. It takes
@@ -238,7 +254,7 @@ app.post('/register', async (req, res) => {
     var uname = req.body.username;
     console.log("USERNAME: ", uname);
     const regquery = `insert into users (username, password, high_score, group_id ) values ($1, $2, 0, NULL);`;
-    if ((uname !== '') && (req.body.password !== '')){
+    if (uname && req.body.password) {
     const hash = await bcrypt.hash(req.body.password, 10);
     db.any(regquery,[uname, hash])
     // if query execution succeeds
@@ -257,9 +273,9 @@ app.post('/register', async (req, res) => {
     console.log('uh oh spaghettio');
     res.status(400).render('pages/register',{message: "Something Went Wrong", error: true, pageClass: 'blank-page' });
   }
-});
+}));
 
-app.post('/create-group', async (req, res) => {
+app.post('/create-group', auth, safely(async (req, res) => {
   const { groupName } = req.body;
   const groupCode = Math.floor(100000 + Math.random() * 900000).toString(); // Generate a 6-digit code
 
@@ -272,9 +288,9 @@ app.post('/create-group', async (req, res) => {
 
   req.session.groupId = group.id; // Store group in session
   res.redirect('/home'); // Redirect to home after group creation
-});
+}));
 
-app.post('/join-group', async (req, res) => {
+app.post('/join-group', auth, safely(async (req, res) => {
   const { groupCode } = req.body;
 
   // Find group by code
@@ -289,7 +305,7 @@ app.post('/join-group', async (req, res) => {
 
   req.session.groupId = group.id; // Store group in session
   res.redirect('/home'); // Redirect to home after joining
-});
+}));
 
 // const ensureInGroup = (req, res, next) => {
 //   if (!req.session.groupId) {
@@ -299,12 +315,6 @@ app.post('/join-group', async (req, res) => {
 // };
 
 
-const auth = (req, res, next) => {
-    if (!req.session.user) {
-      return res.redirect('/login');
-    }
-    next();
-};
 app.use(auth);
 app.use(avatarColors(db));
 
@@ -411,5 +421,6 @@ app.get('/leaderboard', function (req, res) {
   
   );
 
-module.exports = app.listen(3000);
-console.log('Server is listening on port 3000');
+const PORT = process.env.PORT || 3000; // online, the host picks the port
+module.exports = app.listen(PORT);
+console.log(`Server is listening on port ${PORT}`);

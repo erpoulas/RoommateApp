@@ -40,16 +40,16 @@ Spruce is for college students and anyone else who shares a home. It gives a hou
 | Server | Node.js, Express |
 | Database | PostgreSQL, pg-promise |
 | Pages | Handlebars, Bootstrap 5, CSS, JavaScript |
-| Accounts | express-session, with passwords hashed by bcrypt |
+| Accounts | express-session, stored in the database, with passwords hashed by bcrypt |
 | Notifications | Web Push, with a service worker |
 | Tests | Mocha, Chai |
-| Running it | Docker Compose |
+| Running it | Docker Compose, Render |
 | Design | Figma |
 
 ### How the code is organized
 Each file in `ProjectSourceCode/src` has one job:
 
-- `index.js` sets up the server, accounts and households.
+- `index.js` sets up the server, accounts and households, and `database.js` connects to the database.
 - `tasks.js`, `events.js`, `reminders.js`, `rewards.js`, `hearts.js`, `accounts.js` and `notifications.js` are small classes. Each one looks after its own part of the database.
 - `calendar.js` and `dates.js` work out what happens on which day, `roundup.js` who won and lost the week, and `avatars.js` who gets which color.
 - `demo.js` creates and cleans up the sample households.
@@ -90,6 +90,15 @@ VAPID_PRIVATE_KEY=...
 ```
 
 Keep the private key secret. Browsers only allow notifications on `localhost` or an `https` address, and iPhones only after the app is added to the Home Screen.
+
+## Put it online
+[render.yaml](render.yaml) describes the setup for [Render](https://render.com), which runs the app. The database can be any Postgres. [Neon](https://neon.com) has a free one that doesn't expire.
+
+1. Create a database and copy its address (it starts with `postgresql://`).
+2. On Render, choose **New > Blueprint** and pick this repository.
+3. Paste the database address as `DATABASE_URL`, and your two VAPID keys for push notifications.
+
+The tables are created the first time the app starts. On Render's free plan the app goes to sleep after 15 quiet minutes, so the next visit takes about a minute to load.
 
 ## Design and planning
 - [App proposal presentation](https://docs.google.com/presentation/d/17TcnWHy2mB_vClbLAPpuz7lBqJ3q0ctNeBcWGRcaYcU/edit?usp=sharing)

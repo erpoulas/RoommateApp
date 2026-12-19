@@ -1,13 +1,11 @@
-DROP TABLE IF EXISTS groups;
-CREATE TABLE groups (
+CREATE TABLE IF NOT EXISTS groups (
     id SERIAL PRIMARY KEY,
     group_name VARCHAR(100) NOT NULL,
     group_code CHAR(6) UNIQUE NOT NULL CHECK (group_code ~ '^[0-9]{6}$'),
     demo_created_at TIMESTAMPTZ DEFAULT NULL -- only set for /demo households, which are deleted after a day
 );
 
-DROP TABLE IF EXISTS users;
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     username VARCHAR(50) PRIMARY KEY,
     password CHAR(60) NOT NULL,
     high_score INT DEFAULT 0,
@@ -15,8 +13,7 @@ CREATE TABLE users (
     color VARCHAR(10) DEFAULT NULL -- avatar color, if they picked one
 );
 
-DROP TABLE IF EXISTS tasks;
-CREATE TABLE tasks (
+CREATE TABLE IF NOT EXISTS tasks (
     id SERIAL PRIMARY KEY,
     group_id INT REFERENCES groups(id) ON DELETE CASCADE,
     task_name TEXT NOT NULL,
@@ -29,8 +26,7 @@ CREATE TABLE tasks (
 );
 
 -- Guests, bills and house events, shown on the group calendar
-DROP TABLE IF EXISTS events;
-CREATE TABLE events (
+CREATE TABLE IF NOT EXISTS events (
     id SERIAL PRIMARY KEY,
     group_id INT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
     title VARCHAR(100) NOT NULL,
@@ -41,8 +37,7 @@ CREATE TABLE events (
 );
 
 -- What the loser of the week does for the winner. A week without a row uses the last one picked.
-DROP TABLE IF EXISTS rewards;
-CREATE TABLE rewards (
+CREATE TABLE IF NOT EXISTS rewards (
     group_id INT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
     week_start DATE NOT NULL,
     reward VARCHAR(20) NOT NULL,
@@ -50,8 +45,7 @@ CREATE TABLE rewards (
 );
 
 -- Time off. Everyone gets three hearts a month, counted by the first day.
-DROP TABLE IF EXISTS hearts;
-CREATE TABLE hearts (
+CREATE TABLE IF NOT EXISTS hearts (
     id SERIAL PRIMARY KEY,
     username VARCHAR(50) NOT NULL REFERENCES users(username) ON DELETE CASCADE,
     first_day DATE NOT NULL,
@@ -60,8 +54,7 @@ CREATE TABLE hearts (
 );
 
 -- Devices that turned on push notifications
-DROP TABLE IF EXISTS push_subscriptions;
-CREATE TABLE push_subscriptions (
+CREATE TABLE IF NOT EXISTS push_subscriptions (
     endpoint TEXT PRIMARY KEY,
     username VARCHAR(50) NOT NULL REFERENCES users(username) ON DELETE CASCADE,
     p256dh TEXT NOT NULL,
@@ -69,9 +62,15 @@ CREATE TABLE push_subscriptions (
 );
 
 -- One waiting reminder per task, gone once it's dismissed
-DROP TABLE IF EXISTS reminders;
-CREATE TABLE reminders (
+CREATE TABLE IF NOT EXISTS reminders (
     task_id INT PRIMARY KEY REFERENCES tasks(id) ON DELETE CASCADE,
     from_user VARCHAR(50) NOT NULL REFERENCES users(username) ON DELETE CASCADE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Who is logged in, so a restart doesn't log everyone out. The columns are set by connect-pg-simple.
+CREATE TABLE IF NOT EXISTS session (
+    sid VARCHAR PRIMARY KEY,
+    sess JSON NOT NULL,
+    expire TIMESTAMP(6) NOT NULL
 );

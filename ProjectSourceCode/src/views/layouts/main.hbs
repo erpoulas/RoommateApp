@@ -4,7 +4,9 @@
 <body class="{{pageClass}}">
   <script>
     // Lets the server work out what "today" is for this visitor
-    document.cookie = `tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}; path=/; max-age=31536000; samesite=lax`;
+    // Inside another site's page, browsers only keep cookies marked as secure and partitioned
+    const rules = window.self === window.top ? 'samesite=lax' : 'samesite=none; secure; partitioned';
+    document.cookie = `tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}; path=/; max-age=31536000; ${rules}`;
   </script>
   {{#if isDemo}}
     <div class="demo-banner">
