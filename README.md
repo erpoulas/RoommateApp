@@ -2,6 +2,8 @@
 
 **A gamified chore app that keeps roommates fair, and friends.**
 
+**It's live:** [try the demo](https://roommate-app-flax.vercel.app/demo) without signing up, or [make an account](https://roommate-app-flax.vercel.app) for your own household.
+
 Spruce turns shared housework into a game. Everyone sees who is doing what and when it's due, earns karma for finishing chores, and climbs the household leaderboard.
 
 ![Spruce on a phone: home, tasks, calendar, weekly roundup and leaderboard](app-images/phone-pages.jpg)
@@ -46,7 +48,8 @@ We made Spruce for college students and anyone else who shares a home. It gives 
 | Accounts | express-session, stored in the database, with passwords hashed by bcrypt |
 | Notifications | Web Push, with a service worker |
 | Tests | Mocha, Chai |
-| Running it | Docker Compose, Vercel, Neon |
+| Hosting | Vercel runs the app, Neon hosts the database |
+| Local setup | Docker Compose |
 | Design | Figma |
 
 ### How the code is organized
@@ -96,13 +99,16 @@ VAPID_PRIVATE_KEY=...
 
 Keep the private key secret. Browsers only allow notifications on `localhost` or an `https` address, and iPhones only after the app is added to the Home Screen.
 
-## Put it online
-[Vercel](https://vercel.com) runs the app, and [Neon](https://neon.com) keeps the database. Both have a free plan.
+## Deployment
+Spruce is live at [roommate-app-flax.vercel.app](https://roommate-app-flax.vercel.app). [Vercel](https://vercel.com) runs the app and publishes every push to `main`. [Neon](https://neon.com) hosts the PostgreSQL database. Both are on a free plan.
+
+To put up your own copy:
 
 1. Create a database on Neon and copy its pooled address (it starts with `postgresql://`).
 2. On Vercel, add a new project from this repository and set its **Root Directory** to `ProjectSourceCode`.
 3. Add these environment variables: `DATABASE_URL` (the address), `SESSION_SECRET` (a long random text), and `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` for push notifications.
-4. Deploy. [vercel.json](ProjectSourceCode/vercel.json) creates the tables and includes the pages.
+4. In [vercel.json](ProjectSourceCode/vercel.json), set `regions` to the [Vercel region](https://vercel.com/docs/regions) closest to your database.
+5. Deploy. This creates the tables too.
 
 ## Design and planning
 - [App proposal presentation](https://docs.google.com/presentation/d/17TcnWHy2mB_vClbLAPpuz7lBqJ3q0ctNeBcWGRcaYcU/edit?usp=sharing)
