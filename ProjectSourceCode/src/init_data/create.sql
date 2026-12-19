@@ -2,7 +2,8 @@ DROP TABLE IF EXISTS groups;
 CREATE TABLE groups (
     id SERIAL PRIMARY KEY,
     group_name VARCHAR(100) NOT NULL,
-    group_code CHAR(6) UNIQUE NOT NULL CHECK (group_code ~ '^[0-9]{6}$')
+    group_code CHAR(6) UNIQUE NOT NULL CHECK (group_code ~ '^[0-9]{6}$'),
+    demo_created_at TIMESTAMPTZ DEFAULT NULL -- only set for /demo households, which are deleted after a day
 );
 
 DROP TABLE IF EXISTS users;

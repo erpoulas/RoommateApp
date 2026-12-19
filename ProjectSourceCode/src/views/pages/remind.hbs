@@ -8,13 +8,13 @@
         <span class="user-icon" aria-hidden="true">{{initial assigned_user}}</span>
         <span class="task-text">
           <span class="task-name">{{task_name}}</span>
-          <small>{{assigned_user}} · {{due}}</small>
+          <small>{{displayName assigned_user}} · {{due}}</small>
         </span>
         {{#if reminded}}
           <span class="reminded">Reminded</span>
         {{else}}
           <form method="post" action="/remind/{{id}}">
-            <button class="button button-small" aria-label="Remind {{assigned_user}} about {{task_name}}">Remind</button>
+            <button class="button button-small" aria-label="Remind {{displayName assigned_user}} about {{task_name}}">Remind</button>
           </form>
         {{/if}}
       </li>

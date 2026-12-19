@@ -1,6 +1,6 @@
 {{#each reminders}}
   <div class="reminder">
-    <span><strong>{{from_user}}</strong> reminded you: {{task_name}}</span>
+    <span><strong>{{displayName from_user}}</strong> reminded you: {{task_name}}</span>
     <form method="post" action="/dismiss-reminder/{{task_id}}">
       <button class="button button-small">Got it</button>
     </form>

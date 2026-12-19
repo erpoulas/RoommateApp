@@ -16,7 +16,7 @@
         <li>
           <span class="user-icon" aria-hidden="true">{{initial username}}</span>
           <span class="member-name">
-            {{username}}
+            {{displayName username}}
             <small>{{#each tasks}}{{#unless @first}}, {{/unless}}{{task_name}}{{else}}Nothing finished{{/each}}</small>
           </span>
           <strong>{{tasks.length}}</strong>
@@ -31,7 +31,7 @@
       <ul class="member-list">
         {{#each remaining}}
           <li><span class="member-name">{{task_name}}
-            <small>{{#if assigned_user}}{{assigned_user}}{{else}}Up for grabs{{/if}} · {{due}}</small></span></li>
+            <small>{{#if assigned_user}}{{displayName assigned_user}}{{else}}Up for grabs{{/if}} · {{due}}</small></span></li>
         {{else}}
           <li>All done!</li>
         {{/each}}

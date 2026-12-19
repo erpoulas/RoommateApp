@@ -4,7 +4,11 @@
   {{> message}}
   <section class="panel">
     <h2>Invite a roommate</h2>
-    <p>Share this code so they can join: <strong class="group-code">{{group_code}}</strong></p>
+    {{#if isDemo}}
+      <p>In a real household, this shows a code that roommates use to join.</p>
+    {{else}}
+      <p>Share this code so they can join: <strong class="group-code">{{group_code}}</strong></p>
+    {{/if}}
   </section>
   <section class="panel">
     <h2>Tasks completed</h2>
@@ -12,11 +16,11 @@
       {{#each group_members}}
         <li>
           <span class="user-icon" aria-hidden="true">{{initial username}}</span>
-          <span class="member-name">{{username}}</span>
+          <span class="member-name">{{displayName username}}</span>
           <strong>{{completed_tasks}}</strong>
         </li>
       {{/each}}
     </ul>
   </section>
-  <a href="/logout" class="button button-outline">Log out</a>
+  {{#unless isDemo}}<a href="/logout" class="button button-outline">Log out</a>{{/unless}}
 </main>

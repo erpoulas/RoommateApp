@@ -13,6 +13,8 @@ const session = require('express-session'); // To set the session object. To sto
 const bcrypt = require('bcryptjs'); //  To hash passwords
 const axios = require('axios'); // To make HTTP requests from our server. We'll learn more about it in Part C.
 const fs = require('fs');
+const { displayName, isDemoUser, createDemo, deleteExpiredDemos } = require('./demo');
+const { todayFor } = require('./dates');
 const Tasks = require('./tasks');
 const Events = require('./events');
 const Reminders = require('./reminders');
@@ -38,9 +40,10 @@ const hbs = handlebars.create({
   helpers: {
       eq: (a, b) => a === b, // Custom helper to check if values are equal
       rank: index => index + 1, // Lists count from 0, ranks from 1
+      displayName,
       concat: (a, b) => `${a}${b}`,
       canFinish: task => Boolean(task.assigned_user) && !task.isLater,
-      initial: username => username.charAt(0).toUpperCase()
+      initial: username => displayName(username).charAt(0).toUpperCase()
   }
 });
 /*
@@ -105,6 +108,41 @@ app.use(
   })
 );
 
+
+// Lets every page show the demo banner
+app.use((req, res, next) => {
+  res.locals.isDemo = isDemoUser(req.session.user);
+  next();
+});
+
+// A demo stays in its own household, so it can't create or join a real one
+app.use(['/group-selection', '/create-group', '/join-group'], (req, res, next) => {
+  if (res.locals.isDemo) return res.redirect('/home');
+  next();
+});
+
+app.get('/demo', (req, res) => {
+  if (req.session.user && !res.locals.isDemo) return res.redirect('/home');
+  res.status(200).render('pages/demo', { pageClass: 'blank-page' });
+});
+
+app.post('/demo', async (req, res) => {
+  if (req.session.user && !res.locals.isDemo) return res.redirect('/home');
+  try {
+    await deleteExpiredDemos(db);
+    const demo = await createDemo(db, todayFor(req));
+    req.session.user = demo.username;
+    req.session.groupId = demo.groupId;
+    res.redirect('/tasks');
+  } catch (err) {
+    console.error('Could not start a demo:', err);
+    res.status(500).render('pages/demo', {
+      message: "The demo isn't available right now. Please try again later.",
+      error: true,
+      pageClass: 'blank-page'
+    });
+  }
+});
 
 app.get('/', (req, res) => {
   res.status(200).render('pages/welcome', { pageClass: 'welcome-page' });
@@ -181,6 +219,7 @@ app.get('/logout', (req,res) => {
         error: true
       });
     }
+    res.locals.isDemo = false; // the demo banner doesn't belong on the logged out page
     res.status(200).render('pages/logout', { 
       message: 'You have successfully logged out.',
       error: false
@@ -238,7 +277,7 @@ app.post('/join-group', async (req, res) => {
   const { groupCode } = req.body;
 
   // Find group by code
-  const group = await db.oneOrNone(`SELECT id FROM groups WHERE group_code = $1`, [groupCode]);
+  const group = await db.oneOrNone(`SELECT id FROM groups WHERE group_code = $1 AND demo_created_at IS NULL`, [groupCode]);
 
   if (!group) {
       return res.status(400).render('pages/group-selection', { message: "Invalid group code", error: true, username: req.session.user, pageClass: 'blank-page' });

@@ -1,5 +1,6 @@
 // Reminding a roommate about a task
 
+const { displayName } = require('../demo');
 const { dueText, todayFor } = require('../dates');
 const inHousehold = require('./in-household');
 
@@ -17,7 +18,7 @@ function addReminderRoutes(app, { reminders, notifications }) {
     const task = await reminders.send(req.params.taskId, req.session.groupId, req.session.user);
     if (task) {
       // Sent in the background, so a slow push service doesn't hold up the page
-      notifications.send(task.assigned_user, `${req.session.user} reminded you`, task.task_name)
+      notifications.send(task.assigned_user, `${displayName(req.session.user)} reminded you`, task.task_name)
         .catch(err => console.error('Could not send notifications:', err.message));
     }
     res.redirect('/remind');

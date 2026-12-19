@@ -25,7 +25,7 @@
           {{#each tasks}}
             <li class="{{#if completed}}done{{/if}}{{#if isRepeat}}repeat{{/if}}">
               <span>{{task_name}}</span>
-              <small>{{#if assigned_user}}{{assigned_user}}{{else}}Up for grabs{{/if}}{{#if completed}} · done{{/if}}</small>
+              <small>{{#if assigned_user}}{{displayName assigned_user}}{{else}}Up for grabs{{/if}}{{#if completed}} · done{{/if}}</small>
             </li>
           {{/each}}
         </ul>

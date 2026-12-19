@@ -2,7 +2,7 @@
   <span class="user-icon" aria-hidden="true">{{#if assigned_user}}{{initial assigned_user}}{{else}}?{{/if}}</span>
   <span class="task-text">
     <span class="task-name">{{task_name}}</span>
-    <small>{{#if assigned_user}}{{assigned_user}}{{else}}{{frequency}}{{/if}} · {{due}}</small>
+    <small>{{#if assigned_user}}{{displayName assigned_user}}{{else}}{{frequency}}{{/if}} · {{due}}</small>
   </span>
   {{#if (canFinish this)}}
     <input type="checkbox" onclick="completeTask({{id}})" aria-label="Mark {{task_name}} as done">

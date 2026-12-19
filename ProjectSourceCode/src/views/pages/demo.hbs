@@ -1,0 +1,10 @@
+<main class="centered-page">
+  <img src="/img/logo.svg" alt="Spruce" class="logo">
+  <h1>Try the demo</h1>
+  <p>Step into a sample household with three roommates. Add chores, share them out and tick them off. There's no sign up.</p>
+  {{> message}}
+  {{#if isDemo}}<a href="/tasks" class="button">Continue your demo</a>{{/if}}
+  <form method="post" action="/demo">
+    <button type="submit" class="button {{#if isDemo}}button-outline{{/if}}">{{#if isDemo}}Start over{{else}}Start the demo{{/if}}</button>
+  </form>
+</main>

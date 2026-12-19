@@ -6,6 +6,13 @@
     // Lets the server work out what "today" is for this visitor
     document.cookie = `tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}; path=/; max-age=31536000; samesite=lax`;
   </script>
+  {{#if isDemo}}
+    <div class="demo-banner">
+      <span>You're trying the demo. Changes are deleted after a day.</span>
+      <a href="/logout">Leave demo</a>
+    </div>
+  {{/if}}
+
   {{{body}}} <!-- Page-specific content -->
 
   <script>
