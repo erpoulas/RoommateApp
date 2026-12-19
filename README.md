@@ -110,7 +110,7 @@ Keep the private key secret. Browsers only allow notifications on `localhost` or
 - [Future implementation design (Figma prototype)](https://www.figma.com/proto/m3pE2Os6Lo8diyJmlAYA04/Untitled?node-id=1-2&p=f&t=ac6xwuvMJWMKXFJq-0&scaling=scale-down&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=1%3A2)
 
 ## Credits
-We based the look of the app on the Figma design linked above. Design credit goes to its designer.
+Our teammate [@emta6](https://github.com/emta6) made the Figma designs that the look of the app is based on.
 
 ## Team
 Spruce is a group project. See [everyone who contributed to our code](https://github.com/erpoulas/RoommateApp/graphs/contributors).
