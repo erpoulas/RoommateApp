@@ -19,11 +19,13 @@ const { avatarColors } = require('./avatars');
 const Tasks = require('./tasks');
 const Events = require('./events');
 const Reminders = require('./reminders');
+const { Rewards } = require('./rewards');
 const { Notifications } = require('./notifications');
 const addTaskRoutes = require('./routes/tasks');
 const addCalendarRoutes = require('./routes/calendar');
 const addRoundupRoutes = require('./routes/roundup');
 const addReminderRoutes = require('./routes/reminders');
+const addRewardRoutes = require('./routes/rewards');
 const addNotificationRoutes = require('./routes/notifications');
 
 // *****************************************************
@@ -67,6 +69,7 @@ const db = pgp(dbConfig);
 const tasks = new Tasks(db);
 const events = new Events(db);
 const reminders = new Reminders(db);
+const rewards = new Rewards(db);
 const notifications = new Notifications(db, process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
 
 // test your database
@@ -309,7 +312,8 @@ app.use(avatarColors(db));
 
 addTaskRoutes(app, { tasks, reminders });
 addCalendarRoutes(app, { tasks, events });
-addRoundupRoutes(app, { db, tasks });
+addRoundupRoutes(app, { db, tasks, rewards });
+addRewardRoutes(app, { rewards });
 addReminderRoutes(app, { reminders, notifications });
 addNotificationRoutes(app, { notifications });
 

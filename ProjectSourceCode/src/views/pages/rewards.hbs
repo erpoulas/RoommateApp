@@ -1,0 +1,16 @@
+{{#> top title="Rewards"}}{{/top}}
+<main class="page">
+  <p>What does the loser of the week do for the winner? Anyone in the house can change it until Sunday.</p>
+  <form method="post" action="/rewards">
+    <div class="panel reward-list">
+      {{#each rewards}}
+        <label class="reward"><input type="radio" name="reward" value="{{id}}" {{#if isPicked}}checked{{/if}} required> {{label}}</label>
+      {{/each}}
+    </div>
+    <div class="reward-buttons">
+      <button class="button button-small button-dark" name="reward" value="random" formnovalidate>Randomize</button>
+      <button class="button button-small">Select</button>
+    </div>
+  </form>
+  <p><a href="/roundup" class="text-link">Back to the round-up</a></p>
+</main>

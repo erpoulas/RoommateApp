@@ -18,6 +18,7 @@ describe('The demo', () => {
   it('fills every page with something to look at', async () => {
     expect((await visitor.get('/calendar')).text).to.include('Rent');
     expect((await visitor.get('/roundup')).text).to.match(/[1-9]\d* tasks? done/);
+    expect((await visitor.get('/roundup')).text).to.include('Theo buys drinks for Maya');
     expect((await visitor.get('/home')).text).to.include('reminded you');
   });
 

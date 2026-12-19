@@ -39,6 +39,15 @@ CREATE TABLE events (
     repeats VARCHAR(10) NOT NULL DEFAULT 'never' CHECK (repeats IN ('never', 'weekly', 'monthly'))
 );
 
+-- What the loser of the week does for the winner. A week without a row uses the last one picked.
+DROP TABLE IF EXISTS rewards;
+CREATE TABLE rewards (
+    group_id INT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+    week_start DATE NOT NULL,
+    reward VARCHAR(20) NOT NULL,
+    PRIMARY KEY (group_id, week_start)
+);
+
 -- Devices that turned on push notifications
 DROP TABLE IF EXISTS push_subscriptions;
 CREATE TABLE push_subscriptions (

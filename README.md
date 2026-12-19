@@ -24,7 +24,8 @@ Spruce is for college students and anyone else who shares a home. It gives a hou
 | Randomize | Gives every unclaimed chore to a random roommate |
 | Karma and leaderboard | 100 karma and some confetti for each finished chore, ranked within your household |
 | Group calendar | A month of chores, guests, bills and events, with repeats |
-| Weekly round-up | Who's in the lead this week, who did what, what's left, and past winners |
+| Weekly round-up | Who's winning and losing this week, who did what, what's left, and past weeks |
+| Rewards | The loser of the week does something for the winner, like buying drinks. The house picks what. |
 | Reminders | Nudge a roommate inside the app, or with a push notification |
 | Households | Join your roommates with a 6-digit code |
 | Demo | Try everything in a sample household, without signing up |
@@ -47,8 +48,8 @@ Spruce is for college students and anyone else who shares a home. It gives a hou
 Each file in `ProjectSourceCode/src` has one job:
 
 - `index.js` sets up the server, accounts and households.
-- `tasks.js`, `events.js`, `reminders.js` and `notifications.js` are small classes. Each one looks after its own part of the database.
-- `calendar.js` and `dates.js` work out what happens on which day, `roundup.js` who won the week, and `avatars.js` who gets which color.
+- `tasks.js`, `events.js`, `reminders.js`, `rewards.js` and `notifications.js` are small classes. Each one looks after its own part of the database.
+- `calendar.js` and `dates.js` work out what happens on which day, `roundup.js` who won and lost the week, and `avatars.js` who gets which color.
 - `demo.js` creates and cleans up the sample households.
 - `routes/` connects web addresses to pages, with one file per feature.
 - `views/` holds the pages, and `resources/` holds the styles, images and browser scripts.

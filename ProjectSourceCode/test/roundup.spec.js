@@ -1,6 +1,6 @@
 const { chai, newHousehold, taskIds } = require('./support/household');
 const { expect } = chai;
-const { winnersOf } = require('../src/roundup');
+const { losersOf, winnersOf } = require('../src/roundup');
 
 describe('The weekly roundup', () => {
   it('counts what got done this week and what is left', async () => {
@@ -28,6 +28,28 @@ describe('The weekly roundup', () => {
     await ann.post('/add-task').send({ taskName: 'Mop', frequency: 'daily' });
     await ann.post('/random-assign-tasks');
     await ann.post(`/complete-task/${taskIds(await ann.get('/tasks'))[0]}`);
-    expect((await ann.get('/roundup')).text).to.include('class="winner"').and.to.include('+100</strong>karma');
+    expect((await ann.get('/roundup')).text).to.include('class="winner"').and.to.include('+100</strong>gained');
+  });
+
+  it('names the loser of the week, unless everyone did the same', () => {
+    const ann = { username: 'Ann', tasks: ['Mop', 'Dust'] };
+    const ben = { username: 'Ben', tasks: ['Mop'] };
+    const cas = { username: 'Cas', tasks: [] };
+    expect(losersOf([ann, ben, cas])).to.deep.equal(['Cas']);
+    expect(losersOf([ann, ben])).to.deep.equal(['Ben']);
+    expect(losersOf([ann])).to.deep.equal([]);
+    expect(losersOf([ann, ann])).to.deep.equal([]);
+  });
+
+  it('shows what the loser owes the winner', async () => {
+    const [ann, ben] = await newHousehold('Ann', 'Ben');
+    await ann.post('/add-task').send({ taskName: 'Mop', frequency: 'daily' });
+    await ann.post('/random-assign-tasks');
+    await ann.post(`/complete-task/${taskIds(await ann.get('/tasks'))[0]}`);
+    expect((await ben.get('/roundup')).text).to.include('Pick a reward');
+
+    await ben.post('/rewards').type('form').send({ reward: 'drinks' });
+    const names = `(${ann.username}|${ben.username})`;
+    expect((await ben.get('/roundup')).text).to.match(new RegExp(`${names} buys drinks for ${names}`));
   });
 });

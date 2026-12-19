@@ -15,12 +15,13 @@ const isDemoUser = username => DEMO_SUFFIX.test(username || '');
 // Nobody signs in to a demo account with a password, so they share a random one.
 const unusablePassword = bcrypt.hashSync(crypto.randomBytes(32).toString('hex'), 10);
 
-// The first person is the visitor. "done" tasks are already ticked off, 100 karma each.
+// The first person is the visitor. Everyone already finished a few tasks, 100 karma each.
+// Maya did the most today and Theo nothing this week, so there's always a winner and a loser.
 const PEOPLE = [
-  { name: 'You', karma: 300 },
-  { name: 'Maya', karma: 500 },
-  { name: 'Theo', karma: 200 },
-  { name: 'Priya', karma: 400 },
+  { name: 'You', doneDaysAgo: [0, 5, 9] },
+  { name: 'Maya', doneDaysAgo: [0, 0, 3, 4, 8] },
+  { name: 'Theo', doneDaysAgo: [7, 12] },
+  { name: 'Priya', doneDaysAgo: [0, 6, 10, 13] },
 ];
 const DONE_TASKS = ['Wipe the counters', 'Water the plants', 'Sweep the hallway', 'Clean the microwave', 'Sort the mail'];
 // "due" counts days from today.
@@ -58,15 +59,15 @@ function createDemo(db, today) {
         [group.id, name, usernameFor(person), completed, frequency, addDays(today, due), due]
       );
 
-    for (const [index, { name, karma }] of PEOPLE.entries()) {
+    for (const [index, { name, doneDaysAgo }] of PEOPLE.entries()) {
       await t.none(
         `INSERT INTO users (username, password, high_score, group_id) VALUES ($1, $2, $3, $4)`,
-        [usernameFor(name), unusablePassword, karma, group.id]
+        [usernameFor(name), unusablePassword, doneDaysAgo.length * 100, group.id]
       );
-      for (let i = 0; i < karma / 100; i++) {
-        // Spread out, so roommates didn't all do the same thing on the same day
+      for (const [i, daysAgo] of doneDaysAgo.entries()) {
+        // Roommates start at a different chore, so they didn't all do the same thing
         const task = DONE_TASKS[(index * 2 + i) % DONE_TASKS.length];
-        await addTask({ name: task, person: name, frequency: 'weekly', due: -(i * PEOPLE.length + index) }, true);
+        await addTask({ name: task, person: name, frequency: 'weekly', due: -daysAgo }, true);
       }
     }
     const openTasks = [];
@@ -82,6 +83,9 @@ function createDemo(db, today) {
     }
     const firstOfMonth = `${today.slice(0, 7)}-01`;
     await addEvent('Rent', 'bill', firstOfMonth, firstOfMonth, 'monthly');
+
+    // Picked a while ago, so past weeks have a reward too
+    await t.none(`INSERT INTO rewards (group_id, week_start, reward) VALUES ($1, $2, 'drinks')`, [group.id, addDays(today, -60)]);
 
     // A reminder waiting for the visitor, about their first task
     await t.none(`INSERT INTO reminders (task_id, from_user) VALUES ($1, $2)`, [openTasks[0].id, usernameFor('Maya')]);

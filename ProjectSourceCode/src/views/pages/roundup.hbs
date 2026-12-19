@@ -9,11 +9,30 @@
   </div>
 
   {{#if winners}}
+    {{#if losers}}
+      <section class="loser">
+        <div class="podium">
+          <div class="avatar-group">{{#each losers}}{{> avatar username=this}}{{/each}}</div>
+          <svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2h2v1c5-3 9 3 16 0v11c-7 3-11-3-16 0v8H3z"/></svg>
+        </div>
+        <h2>{{#if isCurrent}}In last place{{else}}Loser{{#if losers.[1]}}s{{/if}} of the week{{/if}}</h2>
+        <p class="names">{{#each losers}}{{#unless @first}} and {{/unless}}{{displayName this}}{{/each}}</p>
+      </section>
+      <p class="owes">{{#if sentence}}{{#if isCurrent}}So far, {{/if}}{{sentence}}{{else}}Pick a reward for the winner{{/if}}</p>
+      {{#if isCurrent}}<a href="/rewards" class="button button-small button-dark">{{#if sentence}}Change the reward{{else}}Pick a reward{{/if}}</a>{{/if}}
+    {{/if}}
     <section class="winner">
-      <div class="avatar-group">{{#each winners}}{{> avatar username=this}}{{/each}}</div>
-      <h2>{{#if isCurrent}}In the lead this week{{else}}Winner of the week{{/if}}</h2>
-      <p class="winner-names">{{#each winners}}{{#unless @first}} and {{/unless}}{{displayName this}}{{/each}}</p>
-      <div class="ring"><strong>+{{winnerKarma}}</strong>karma{{#if isTie}}<br>each{{/if}}</div>
+      <div class="podium">
+        <div class="avatar-group">{{#each winners}}{{> avatar username=this}}{{/each}}</div>
+        <svg class="gift" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h3.3C3 3 8 .5 12 5.200 16 .5 21 3 18.700 7H22v5H2zM7 5.500c0 1 1 1.500 3.500 1.500C9.500 5 7 4 7 5.500zm10 0C17 4 14.500 5 13.500 7 16 7 17 6.500 17 5.500zM3.500 13.500h7.700V22H3.500zm9.300 0h7.700V22h-7.700z"/></svg>
+      </div>
+      <h2>{{#if isCurrent}}In the lead this week{{else}}Winner{{#if winners.[1]}}s{{/if}} of the week{{/if}}</h2>
+      <p class="names">{{#each winners}}{{#unless @first}} and {{/unless}}{{displayName this}}{{/each}}</p>
+    </section>
+    <section class="congrats">
+      <div class="avatar-group">{{#each people}}{{> avatar username=username}}{{/each}}</div>
+      <h2>Congrats!</h2>
+      <div class="ring"><strong>+{{karmaGained}}</strong>gained</div>
     </section>
     <script src="/js/confetti.js"></script>
     <script>celebrate();</script>
