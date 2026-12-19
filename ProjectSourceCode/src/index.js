@@ -180,7 +180,7 @@ app.get('/group-selection', (req, res) => {
 
 app.post('/login', async (req, res) => {
   db.tx(async t => {
-    const user = await t.one(
+    const user = await t.oneOrNone(
       `SELECT username, password, group_id
          FROM
           users
@@ -189,14 +189,7 @@ app.post('/login', async (req, res) => {
       [req.body.username]
     );
     //console.info(user)
-    if(user.username === ''){
-
-      res.render('pages/register', {pageClass: 'blank-page'});
-      return;
-    }
-    console.log('matching')
-    const match = await bcrypt.compare(req.body.password, user.password);
-    console.log(match)
+    const match = user && await bcrypt.compare(req.body.password, user.password);
     if(match !== true){
       res.status(400).render('pages/login' , {message: "Wrong Password or Username", error: true, pageClass: 'blank-page' });
       return;
