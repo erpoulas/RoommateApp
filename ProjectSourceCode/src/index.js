@@ -393,8 +393,7 @@ app.get('/settings', async (req, res) => {
 app.get('/home', (req, res) => {
   // displays information for the home screen, displays the user's data
   // their username, scores, etc
-  var userRanked = `select * from users where users.username = '${req.session.user}'`;
-  db.any(userRanked)
+  db.any(`select * from users where username = $1`, [req.session.user])
   .then( (rows) => {
     res.status(200).render('pages/home', {
       username: req.session.user,
@@ -407,33 +406,6 @@ app.get('/home', (req, res) => {
     console.error(err.message);
     res.status(500).render('pages/leaderboard', {message: "Error fetching data"});
   });
-});
-
-app.post('/score', (req, res) => {
-  // let difficulty = req.session.difficulty || 'Easy';
-  console.log('waoo');
-  var score = `select * from users where users.username = '${req.session.user}'`;
-  db.any(score)
-  .then((rows) => {
-    console.log(difficulty);
-    var newScore;
-    var updateScore;
-    newScore = rows[0].high_score + 1;
-    updateScore = `update users set high_score = ${newScore} where users.username = '${req.session.user}'`;
-    console.log(newScore);
-    db.any(updateScore)
-    .then((rows) => {
-      console.log(rows);
-    })
-    .catch((err) => {
-      console.log(err);
-    });
-  })
-  .catch((err) => {
-    console.log(err);
-  });
-
-  
 });
 
 app.get('/leaderboard', function (req, res) {
