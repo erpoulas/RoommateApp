@@ -32,7 +32,7 @@ We made Spruce for college students and anyone else who shares a home. It gives 
 | Weekly round-up | Who's winning and losing this week, who did what, what's left, and past weeks |
 | Rewards | The loser of the week does something for the winner, like buying drinks. The house picks what. |
 | Hearts | Three a month, for exams, trips or sick days. A heart keeps you from losing the week and from getting random chores. Using the last one costs 100 karma. |
-| Your account | Pick your avatar color, change your password, log out |
+| Your account | Pick your avatar color, change your password, log out, or delete your account |
 | Reminders | Nudge a roommate inside the app, or with a push notification |
 | Households | Join your roommates with a 6-digit code |
 | Demo | Try everything in a sample household, without signing up |
@@ -45,7 +45,7 @@ We made Spruce for college students and anyone else who shares a home. It gives 
 | Server | Node.js, Express |
 | Database | PostgreSQL, pg-promise |
 | Pages | Handlebars, Bootstrap 5, CSS, JavaScript |
-| Accounts | express-session, stored in the database, with passwords hashed by bcrypt |
+| Accounts | express-session, stored in the database, with passwords hashed by bcrypt and a limit on wrong tries |
 | Notifications | Web Push, with a service worker |
 | Tests | Mocha, Chai |
 | Hosting | Vercel runs the app, Neon hosts the database |
